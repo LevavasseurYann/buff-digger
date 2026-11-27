@@ -1041,7 +1041,7 @@ do
   local function rowFor(key) for _, r in ipairs(rows()) do if r.def.key == key then return r end end end
   local function click(b) b._OnClick(b) end
   -- No setting lost: each key of ns.DEFAULTS in exactly one row (those without a box aside), none unknown.
-  local seen, noBox, kinds = {}, { lockWindows = true, requests = true, showAdvanced = true }, {}
+  local seen, noBox, kinds = {}, { lockWindows = true, requests = true }, {}
   for _, r in ipairs(rows()) do
     local k = r.def.key
     if r.def.kind then kinds[r.def.kind] = true end
@@ -1058,9 +1058,8 @@ do
   ns.toggleSettings(); assert(not s:IsShown()); ns.toggleSettings()
   assert(s.selectedTab == 1 and s.panels[1]:IsShown() and not s.panels[2]:IsShown(), "back on General")
   -- Fixed size; every column ends above the bottom line, with 13 priorities (#47 adds water and food).
-  local saved, n = BuffDiggerDB.showAdvanced, 0
+  local n = 0
   for _ in pairs(ns.BUFFS) do n = n + 1 end
-  BuffDiggerDB.showAdvanced = true
   assert(s:GetHeight() == 464)
   for i in ipairs(s.panels) do
     click(s.tabButtons[i])
@@ -1121,41 +1120,19 @@ do
   said = nil; fails = true; click(keys.control)
   assert(s:IsShown() and said:find("Keybindings > AddOns"), "call fails: says where, window kept")
   C_SettingsUtil, Settings, ns.notice = nil, nil, realNotice
-  -- Simple: no advanced row, the others follow without a hole. The box shows them all, and is kept.
-  local function noHole(panel)
-    for _, col in ipairs(panel.columns) do
-      local y = -32
-      for _, r in ipairs(col) do if r:IsShown() then
-        if r.def.title and y ~= -32 then y = y - 8 end
-        assert(r.y == y, "hole above "..tostring(r.def.key or r.def.title or r.def.kind)); y = y - r.h
-      end end
-    end
-  end
-  assert(ns.DEFAULTS.showAdvanced == false)
-  local adv = s.advanced
-  adv.GetChecked = function() return false end; click(adv); assert(BuffDiggerDB.showAdvanced == false)
-  BuffDiggerDB.debug = true
+  -- Every row shown; centred: both columns hold rows, so the margins left and right are equal.
   for i, p in ipairs(s.panels) do
     click(s.tabButtons[i])
-    for _, r in ipairs(p.rows) do assert((r:IsShown() and true or false) == not r.def.advanced, "simple mode: "..tostring(r.def.key or r.def.title)) end
-    noHole(p)
-    -- Centred: both columns hold a shown row, so the margins left and right are equal (Buffs was not).
-    for c, col in ipairs(p.columns) do
-      local any; for _, r in ipairs(col) do any = any or r:IsShown() end
-      assert(any, ("tab %d: column %d empty, the tab looks off-centre"):format(i, c))
-    end
+    for _, r in ipairs(p.rows) do assert(r:IsShown(), "hidden: "..tostring(r.def.key or r.def.title)) end
+    for c, col in ipairs(p.columns) do assert(#col > 0, ("tab %d: column %d empty, the tab looks off-centre"):format(i, c)) end
   end
-  assert(not rowFor("debug"):IsShown() and BuffDiggerDB.debug == true, "hidden, still on")
-  adv.GetChecked = nil; click(adv); assert(BuffDiggerDB.showAdvanced == true and rowFor("debug"):IsShown() and rowFor("delay"):IsShown(), "every tab laid out again")
-  for _, p in ipairs(s.panels) do noHole(p) end
-  BuffDiggerDB.debug = false
-  -- Phrases: the 4th tab, a panel of the window, no window of its own; no advanced box on it.
+  -- Phrases: the 4th tab, a panel of the window, no window of its own.
   local pw = _G.BuffDiggerPhrases
   assert(s.panels[4] == pw and pw:GetParent() == s, "Phrases is a tab")
   for _, name in ipairs(UISpecialFrames) do assert(name ~= "BuffDiggerPhrases", "no window of its own") end
-  click(s.tabButtons[4]); assert(pw:IsShown() and not s.panels[1]:IsShown() and not s.advanced:IsShown())
-  click(s.tabButtons[1]); assert(s.advanced:IsShown() and not pw:IsShown())
-  BuffDiggerDB.showAdvanced = saved; s:Hide()
+  click(s.tabButtons[4]); assert(pw:IsShown() and not s.panels[1]:IsShown())
+  click(s.tabButtons[1]); assert(not pw:IsShown())
+  s:Hide()
 end
 print("SETTINGS OK")
 -- #38: requests are per character. Each character has its own BuffDiggerCharDB (the game swaps it at

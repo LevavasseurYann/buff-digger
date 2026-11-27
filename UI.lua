@@ -154,7 +154,7 @@ end
 local PAD, COL_W, ROW_H, GAP = 16, 296, 24, 8
 local LEFT_X, RIGHT_X = PAD, PAD + COL_W + 24
 local WIDTH, HEIGHT, TOP = RIGHT_X + COL_W + PAD, 464, -32 -- 648 x 464, every tab
-local LIMIT = -(HEIGHT - PAD - ROW_H - GAP) -- columns end above the bottom line (Show advanced options)
+local LIMIT = -(HEIGHT - PAD) -- columns end above the bottom margin
 
 local HOW_TO = {
   "Click a buff icon to ask for that buff, a name in Get buffs to target them. Shift-click: /say instead of whisper (or the reverse). Get buffs: Ctrl-click ticks buffs, the arrow asks for them all at once.",
@@ -170,7 +170,7 @@ local KEYS_PATH = "Esc > Options > Keybindings > AddOns > Buff Digger"
 
 -- Rows of each tab: { tab name, left column, right column }. A row is a group title ({ title = ... })
 -- or a setting: `key` in BuffDiggerDB, `kind` (check when none), `label`, `tip` (what it changes in
--- game), `advanced` (shown with Show advanced options only). Other kinds: plates (the game's own
+-- game). Other kinds: plates (the game's own
 -- friendly nameplates), prefs (my buff priorities), help, keys (key bindings).
 local TABS = {
   { "General", {
@@ -186,15 +186,15 @@ local TABS = {
       tip = "Shows the Get buffs window: players around you and the buffs they can give you. Click an icon to ask. Same as right-clicking the minimap button." },
     { key = "give", label = "Give buffs window: who lacks my buffs",
       tip = "Shows the Give buffs window: players around you who lack one of your buffs. Click an icon to cast it on them (out of combat). Same as Shift + right-clicking the minimap button." },
-    { key = "nearbyUseful", advanced = true, label = "Get buffs: only those with something better",
+    { key = "nearbyUseful", label = "Get buffs: only those with something better",
       tip = "Get buffs lists only players who can give you something: a buff you lack, a higher rank, or one running out." },
-    { key = "windowStyle", kind = "choice", choices = WINDOW_STYLES, translate = true, advanced = true,
+    { key = "windowStyle", kind = "choice", choices = WINDOW_STYLES, translate = true,
       after = function() ns.applyStyle() end, label = "Window style",
       tip = "How Get buffs, Give buffs and Requests look. Classic: Blizzard's frame. Minimal: see-through, fades when the mouse leaves." },
-    { title = "Other", advanced = true },
-    { key = "gameMenu", advanced = true, label = "Buff requests in the right-click menu",
+    { title = "Other" },
+    { key = "gameMenu", label = "Buff requests in the right-click menu",
       tip = "Adds Buff Digger's buff requests to the game's right-click menu on a player, a party or a raid frame." },
-    { key = "debug", advanced = true, label = "Debug messages in chat",
+    { key = "debug", label = "Debug messages in chat",
       tip = "Prints Buff Digger's notes in chat: what it decided and why, Blizzard blocks, other Buff Digger users found. Useful for bug reports." },
   }, {
     { title = "How to use" },
@@ -221,7 +221,7 @@ local TABS = {
       tip = "How those messages sound: Casual, Polite or Role play. Try one in the Phrases tab." },
     { key = "useSay", label = "Ask in /say by default (not whisper)",
       tip = "A click on a buff icon asks in /say instead of a whisper. Shift + click does the other one." },
-    { key = "targetOnAsk", advanced = true, label = "Get buffs: target the player I ask",
+    { key = "targetOnAsk", label = "Get buffs: target the player I ask",
       tip = "Asking from the Get buffs window also targets that player." },
   }, {
     { title = "Thanks" },
@@ -229,14 +229,14 @@ local TABS = {
       tip = "Clicking Thank sends a thank-you in the channel you asked in (whisper or /say)." },
     { key = "thank", label = "/thank emote when I click Thank",
       tip = "Clicking Thank also does the /thank emote on that player." },
-    { key = "thankGifts", advanced = true, label = "Thank line for buffs I didn't ask for",
+    { key = "thankGifts", label = "Thank line for buffs I didn't ask for",
       tip = "When someone buffs you without being asked, a Thank line shows in Get buffs too, so you can thank them." },
     { title = "Requests from other Buff Digger users" },
     { key = "acceptRequests", label = "Accept requests from Buff Digger users",
       tip = "Other Buff Digger users can ask you for a buff without a whisper: their requests go to the Requests window (Ctrl + right-click the minimap button). Off: you don't get them." },
-    { key = "requestSound", advanced = true, label = "Sound when a request arrives",
+    { key = "requestSound", label = "Sound when a request arrives",
       tip = "Plays a sound when another Buff Digger user asks you for a buff." },
-    { key = "requestMarkers", advanced = true, label = "Marker above players who request a buff",
+    { key = "requestMarkers", label = "Marker above players who request a buff",
       tip = "Shows a big pulsing icon above the nameplate of a player asking you for a buff." },
   } },
   { "Phrases" }, -- its own panel: buildPhrases()
@@ -586,21 +586,16 @@ local function buildPanel(tab)
   return panel
 end
 
--- Top to bottom in each column, a gap before each group title but the first. Without Show advanced
--- options, advanced rows are hidden and leave no hole.
+-- Top to bottom in each column, a gap before each group title but the first.
 local function layout(panel)
   for _, column in ipairs(panel.columns) do
     local y = TOP
     for _, row in ipairs(column) do
-      local shown = BuffDiggerDB.showAdvanced or not row.def.advanced
-      row:SetShown(shown)
-      if shown then
-        if row.measure then row.h = row.measure(); row:SetHeight(row.h) end
-        if row.def.title and y ~= TOP then y = y - GAP end
-        row:SetPoint("TOPLEFT", column.x, y)
-        row.y = y
-        y = y - row.h
-      end
+      if row.measure then row.h = row.measure(); row:SetHeight(row.h) end
+      if row.def.title and y ~= TOP then y = y - GAP end
+      row:SetPoint("TOPLEFT", column.x, y)
+      row.y = y
+      y = y - row.h
     end
     column.bottom = y
   end
@@ -610,7 +605,6 @@ local function selectTab(i)
   PanelTemplates_SetTab(settings, i)
   for j, panel in ipairs(settings.panels) do panel:SetShown(j == i) end
   layout(settings.panels[i])
-  settings.advanced:SetShown(#settings.panels[i].rows > 0) -- not on Phrases
 end
 
 -- ---------------------------------------------------------------- my own phrases (#20)
@@ -753,16 +747,6 @@ local function buildSettings()
   end
   settings.tabButtons[1]:SetPoint("TOPLEFT", settings, "BOTTOMLEFT", 12, 2)
   PanelTemplates_SetNumTabs(settings, #TABS) -- anchors the other tabs, each after the one before
-
-  -- Bottom left, on every tab: simple (the default) or every setting. A first try (#52), easy to
-  -- take out: nothing else depends on it but layout().
-  local def = { key = "showAdvanced", label = "Show advanced options",
-    tip = "Shows every setting. Hidden settings keep working with the value they have.",
-    after = function() for _, panel in ipairs(settings.panels) do layout(panel) end end }
-  settings.advanced = BUILD.check(settings, def)
-  settings.advanced:ClearAllPoints()
-  settings.advanced:SetPoint("BOTTOMLEFT", PAD, PAD)
-  tip(settings.advanced, L[def.label], L[def.tip])
 end
 
 -- Minimap left click, /bd config: always opens on General (#52).
