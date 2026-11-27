@@ -695,8 +695,8 @@ local function buildPhrases()
   end
   for i, k in ipairs(PHRASE_KINDS) do
     local t = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
-    t:SetSize(84, 22)
-    t:SetPoint("TOPLEFT", PAD + (i - 1) * 88, TOP - 52)
+    t:SetSize(116, 22)
+    t:SetPoint("TOPLEFT", PAD + (i - 1) * 122, TOP - 52)
     t:SetText(L[k[2]])
     t.kind = k[1]
     t:SetScript("OnClick", function() show(k[1]) end)
