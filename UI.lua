@@ -455,23 +455,60 @@ local function openKeyBindings()
   if ok then settings:Hide() else ns.notice(L["Key bindings: %s."]:format(L[KEYS_PATH])) end
 end
 
--- Buff Digger's key bindings and the key each one has (decision on #52: they were too well hidden).
+-- Buff Digger's key bindings, set from here (#52: the game's page hid them too well). Left click,
+-- then a key with its modifiers (Escape cancels); right click unbinds. Out of combat only: the
+-- game refuses binding changes and keyboard capture in a fight.
+local function bindingName(action) return _G["BINDING_NAME_" .. action] or action end
+
 function BUILD.keys(row, def)
-  local keys, listH = {}, #KEYS * 16 + 4
-  row.keys = keys
-  for i, action in ipairs(KEYS) do
-    local y = -(i - 1) * 16
-    text(row, "GameFontHighlightSmall", 4, y, COL_W - 100, _G["BINDING_NAME_" .. action]):SetWordWrap(false)
-    keys[i] = text(row, "GameFontNormalSmall", COL_W - 92, y, 92, "")
-    keys[i]:SetWordWrap(false)
-    keys[i]:SetJustifyH("RIGHT")
+  local buttons, step = {}, 22
+  row.buttons = buttons
+  local function show(b)
+    local key = GetBindingKey(b.action)
+    b:SetText(key and GetBindingText(key) or ("|cff808080" .. L["Not bound"] .. "|r"))
   end
-  row:SetScript("OnShow", function()
-    for i, action in ipairs(KEYS) do
-      local key = GetBindingKey(action)
-      keys[i]:SetText(key and (GetBindingText and GetBindingText(key) or key) or ("|cff808080" .. L["Not bound"] .. "|r"))
+  local function stop(b) b:EnableKeyboard(false); b:SetScript("OnKeyDown", nil); show(b) end
+  local function cancel(b) if b:GetScript("OnKeyDown") then stop(b) end end -- only if waiting: no call in combat
+  local function bind(b, key) -- nil: unbind
+    local old = GetBindingKey(b.action)
+    if old then SetBinding(old) end
+    if key then
+      local taken = GetBindingAction(key)
+      if taken ~= "" and taken ~= b.action then
+        ns.notice(L["%s was bound to %s: now %s."]:format(GetBindingText(key), bindingName(taken), bindingName(b.action)))
+      end
+      SetBinding(key, b.action)
     end
-  end)
+    SaveBindings(GetCurrentBindingSet())
+    show(b)
+  end
+  for i, action in ipairs(KEYS) do
+    local y = -(i - 1) * step
+    text(row, "GameFontHighlightSmall", 4, y - 5, COL_W - 112, bindingName(action)):SetWordWrap(false)
+    local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    b:SetSize(104, 20)
+    b:SetPoint("TOPRIGHT", 0, y)
+    b.action = action
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function(self, button)
+      if InCombatLockdown() then ns.notice(L["Key bindings can't change in combat."]) return end
+      for _, other in ipairs(buttons) do cancel(other) end
+      if button == "RightButton" then bind(self) return end
+      self:SetText(L["Press a key..."])
+      self:EnableKeyboard(true)
+      self:SetScript("OnKeyDown", function(_, key)
+        if key == "ESCAPE" then stop(self)
+        elseif not IsKeyPressIgnoredForBinding(key) then stop(self); bind(self, CreateKeyChordStringUsingMetaKeyState(key)) end
+      end)
+    end)
+    b:SetScript("OnHide", cancel)
+    b:RegisterEvent("PLAYER_REGEN_DISABLED") -- still allowed then: the fight hasn't locked us yet
+    b:SetScript("OnEvent", cancel)
+    tip(b, bindingName(action), L["Left click, then press a key (with Alt, Ctrl or Shift if you like). Escape: cancel. Right click: unbind."])
+    buttons[i] = b
+  end
+  row:SetScript("OnShow", function() for _, b in ipairs(buttons) do show(b) end end)
+  local listH = #KEYS * step + 4
   local open = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
   open:SetSize(160, 22)
   open:SetPoint("TOPLEFT", 0, -listH)

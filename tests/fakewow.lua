@@ -24,6 +24,7 @@ local function obj() local o = {} ; return setmetatable(o, {__index=function(t,k
   if k=="GetParent" then return function(s) return rawget(s,"_parent") end end
   if k=="GetAttribute" then return function(s,a) return rawget(s,"_a_"..a) end end
   if k=="SetAttribute" then return function(s,a,v) rawset(s,"_a_"..a,v) end end
+  if k=="EnableKeyboard" then return function(s,v) rawset(s,"_keyboard",v) end end
   if k=="RegisterForClicks" then return function(s,...) rawset(s,"_clicks",table.concat({...},",")) end end
   if k=="RegisterEvent" or k=="RegisterUnitEvent" then return function(s) if not rawget(s,"_reg") then rawset(s,"_reg",true); events[#events+1]=s end end end
   if k=="CreateFontString" or k=="CreateTexture" or k=="CreateAnimationGroup" or k=="CreateAnimation" then return function() return obj() end end
@@ -33,7 +34,12 @@ PanelTemplates_SetNumTabs=function(f,n) f.numTabs=n end; PanelTemplates_SetTab=f
 CreateFrame=function(_,name,parent)local o=obj(); rawset(o,"_parent",parent); if name then _G[name]=o end; return o end
 UIParent, Minimap, UISpecialFrames, GameTooltip = obj(), obj(), {}, obj()
 SlashCmdList={}; TIMERS={}; C_Timer={After=function(_,f) TIMERS[#TIMERS+1]=f end, NewTicker=function() end}; function runTimers() local t=TIMERS; TIMERS={}; for _,f in ipairs(t) do f() end end; IsInInstance=function() return false end; PlaySound=function() end; SOUNDKIT={TELL_MESSAGE=1}; wipe=function(t) for k in pairs(t) do t[k]=nil end end; tremove=table.remove; unpack=unpack; tinsert=table.insert; strtrim=function(s) return (s:gsub("^%s+",""):gsub("%s+$","")) end
-time=os.time; date=os.date; NOW=1000; GetTime=function() return NOW end; debugprofilestop=function() return os.clock()*1000 end; BOUND=nil; GetBindingKey=function() return BOUND end; print=print; GetLocale=function() return "frFR" end
+time=os.time; date=os.date; NOW=1000; GetTime=function() return NOW end; debugprofilestop=function() return os.clock()*1000 end; BOUND=nil; GetBindingKey=function(a) for k,v in pairs(BINDINGS) do if v==a then return k end end return BOUND end; print=print; GetLocale=function() return "frFR" end
+-- Key bindings set from the settings window (#52): key -> action, SAVED = the set last saved.
+BINDINGS={}; SetBinding=function(k,a) BINDINGS[k]=a; return true end; GetBindingAction=function(k) return BINDINGS[k] or "" end
+GetCurrentBindingSet=function() return 2 end; SaveBindings=function(set) SAVED=set end; GetBindingText=function(k) return k end
+IsKeyPressIgnoredForBinding=function(k) return k:match("^[LR]?SHIFT$") or k:match("^[LR]?CTRL$") or k:match("^[LR]?ALT$") end
+CreateKeyChordStringUsingMetaKeyState=function(k) return (ALT and "ALT-" or "")..(CTRL and "CTRL-" or "")..(SHIFT and "SHIFT-" or "")..k end
 issecure=function() return false end; InCombatLockdown=function() return false end
 GetBuildInfo=function() return "1.60.1",1,"",16001 end; CVARS={nameplateShowFriendlyPlayers="0"}; GetCVar=function(k) return CVARS[k] end; SetCVar=function(k,v) CVARS[k]=v end
 GetCursorPosition=function() return 0,0 end; IsPlayerSpell=function() return false end

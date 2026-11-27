@@ -1104,14 +1104,35 @@ do
   hover(prefs.lines[1]); assert(tip[2]:find("^Ticked"), "priority line, on its name")
   hover(prefs.reset); assert(tip[2]:find("default"), "Reset")
   GameTooltip.AddLine = nil
-  -- Key bindings: the key each one has, or Not bound.
+  -- Key bindings: the key each one has, or Not bound; set from here (#52).
   local keys; for _, r in ipairs(rows()) do if r.def.kind == "keys" then keys = r end end
-  BOUND = nil; keys._OnShow(keys); assert(keys.keys[1]._t:find("Not bound"))
-  BOUND = "F5"; keys._OnShow(keys); assert(keys.keys[1]._t == "F5"); BOUND = nil
   local said; local realNotice = ns.notice; ns.notice = function(t) said = t end
+  local kb = keys.buttons[1] -- BUFFDIGGER_BEST
+  BOUND = nil; keys._OnShow(keys); assert(kb._t:find("Not bound"))
+  BINDINGS.F5 = "BUFFDIGGER_BEST"; keys._OnShow(keys); assert(kb._t == "F5")
+  -- Left click: waits for a key; a modifier alone is not one; the key comes with its modifiers.
+  kb._OnClick(kb, "LeftButton"); assert(kb._keyboard and kb._t:find("Press a key"))
+  kb._OnKeyDown(kb, "LCTRL"); assert(kb._keyboard and BINDINGS.F5)
+  CTRL = true; kb._OnKeyDown(kb, "F"); CTRL = false
+  assert(BINDINGS["CTRL-F"] == "BUFFDIGGER_BEST" and not BINDINGS.F5 and SAVED == 2 and not kb._keyboard and kb._t == "CTRL-F", "bound, old key freed, saved")
+  -- A key taken by another action: it moves to ours, the chat says from what.
+  BINDINGS.G = "JUMP"; SAVED = nil; said = nil
+  kb._OnClick(kb, "LeftButton"); kb._OnKeyDown(kb, "G")
+  assert(BINDINGS.G == "BUFFDIGGER_BEST" and not BINDINGS["CTRL-F"] and said and said:find("JUMP"), tostring(said))
+  -- Escape cancels; so does a fight starting.
+  SAVED = nil; kb._OnClick(kb, "LeftButton"); kb._OnKeyDown(kb, "ESCAPE")
+  assert(BINDINGS.G == "BUFFDIGGER_BEST" and not BINDINGS.ESCAPE and not SAVED and not kb._keyboard and kb._t == "G")
+  kb._OnClick(kb, "LeftButton"); fire("PLAYER_REGEN_DISABLED"); assert(not kb._keyboard and kb._t == "G", "combat cancels")
+  -- Right click unbinds.
+  kb._OnClick(kb, "RightButton"); assert(not BINDINGS.G and SAVED == 2 and kb._t:find("Not bound"))
+  -- In combat: refused, says why.
+  local realCombat = InCombatLockdown; InCombatLockdown = function() return true end; said = nil
+  kb._OnClick(kb, "LeftButton"); assert(not kb._keyboard and said)
+  said = nil; BINDINGS.H = "BUFFDIGGER_BEST"; kb._OnClick(kb, "RightButton"); assert(BINDINGS.H and said)
+  InCombatLockdown = realCombat; BINDINGS = {}
   click(keys.control); assert(said:find("Keybindings > AddOns"), "no settings API: says where")
   -- The game's page: opened, then the window hidden; in combat or if the call fails, it says where.
-  local opened, fails, realCombat = nil, false, InCombatLockdown
+  local opened, fails = nil, false
   C_SettingsUtil = { OpenSettingsPanel = function(id) if fails then error("blocked") end opened = id end }
   Settings = { KEYBINDINGS_CATEGORY_ID = 42 }
   said = nil; s:Show(); click(keys.control); assert(opened == 42 and not s:IsShown() and not said, "opened, window hidden")
