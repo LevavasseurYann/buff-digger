@@ -1139,6 +1139,11 @@ do
     click(s.tabButtons[i])
     for _, r in ipairs(p.rows) do assert((r:IsShown() and true or false) == not r.def.advanced, "simple mode: "..tostring(r.def.key or r.def.title)) end
     noHole(p)
+    -- Centred: both columns hold a shown row, so the margins left and right are equal (Buffs was not).
+    for c, col in ipairs(p.columns) do
+      local any; for _, r in ipairs(col) do any = any or r:IsShown() end
+      assert(any, ("tab %d: column %d empty, the tab looks off-centre"):format(i, c))
+    end
   end
   assert(not rowFor("debug"):IsShown() and BuffDiggerDB.debug == true, "hidden, still on")
   adv.GetChecked = nil; click(adv); assert(BuffDiggerDB.showAdvanced == true and rowFor("debug"):IsShown() and rowFor("delay"):IsShown(), "every tab laid out again")

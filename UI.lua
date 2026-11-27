@@ -206,10 +206,10 @@ local TABS = {
   { "Buffs", {
     { kind = "prefs" },
   }, {
-    { title = "When to ask again", advanced = true },
-    { key = "delay", kind = "cycle", choices = DELAYS, advanced = true, label = "Wait before asking the same player again",
+    { title = "When to ask again" },
+    { key = "delay", kind = "cycle", choices = DELAYS, label = "Wait before asking the same player again",
       tip = "How long Buff Digger waits before letting you ask the same player again, so nobody gets spammed." },
-    { key = "refreshBefore", kind = "cycle", choices = REFRESH_CHOICES, advanced = true,
+    { key = "refreshBefore", kind = "cycle", choices = REFRESH_CHOICES,
       label = "Ask again when a buff has less left than",
       tip = "A buff with less time left than this counts as missing, so you can ask for it again. Never: only missing buffs." },
   } },
