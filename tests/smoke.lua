@@ -363,6 +363,11 @@ local saved=BuffDiggerDB; BuffDiggerDB={icons=false}; fire("ADDON_LOADED","BuffD
 -- #37: the automatic thanks' old keys are cleared from an old save.
 BuffDiggerDB={thankByHand=false, thankByHandOn=true, emoteNeedsClick=true}; fire("ADDON_LOADED","BuffDigger")
 assert(BuffDiggerDB.thankByHand==nil and BuffDiggerDB.thankByHandOn==nil and BuffDiggerDB.emoteNeedsClick==nil and BuffDiggerDB.thank, "old keys gone"); BuffDiggerDB=saved
+-- A preference this version doesn't know (saved by a newer one, or a buff since removed) is dropped:
+-- 1.3.0 crashed on the "food" saved by #47 (seen in game 2026-11-30).
+BuffDiggerDB={prefs={WARRIOR={"might","food","nosuchbuff","kings"}}}; fire("ADDON_LOADED","BuffDigger")
+assert(table.concat(BuffDiggerDB.prefs.WARRIOR, ",")=="might,food,kings", table.concat(BuffDiggerDB.prefs.WARRIOR, ","))
+ns.bestBuff("Zed","PALADIN",25); BuffDiggerDB=saved
 
 print("=== Get buffs: one icon per buff, scrolling")
 local w=_G.BuffDiggerNearby; BuffDiggerDB.nearby=true; ns.applyWindows()

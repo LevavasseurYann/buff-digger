@@ -1350,6 +1350,10 @@ frame:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
     BuffDiggerDB.buffs = BuffDiggerDB.buffs or {}
     BuffDiggerDB.noSource = BuffDiggerDB.noSource or 0
     BuffDiggerDB.prefs = BuffDiggerDB.prefs or {}
+    -- A buff this version doesn't know (saved by a newer one, or removed) would break every lookup.
+    for _, prefs in pairs(BuffDiggerDB.prefs) do
+      for i = #prefs, 1, -1 do if not BUFFS[prefs[i]] then table.remove(prefs, i) end end
+    end
     BuffDiggerDB.hideGroup = BuffDiggerDB.hideGroup or {} -- window setting -> true: Group folded (#16)
     BuffDiggerDB.sort = BuffDiggerDB.sort or {} -- window setting -> sort criterion, nil = "best" (#42)
     BuffDiggerDB.custom = BuffDiggerDB.custom or {} -- my own phrases (#20)
