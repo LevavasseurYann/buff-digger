@@ -356,6 +356,11 @@ for _, mode in ipairs({"best","hint"}) do
   BuffDiggerDB.plates=mode; BuffDiggerCharDB.asked={}; ns.refreshAll(); runTimers()
   print(mode..":", table.concat(shownKeys(), ",")); assert(#shownKeys()==1 and shownKeys()[1]=="nil")
 end
+-- The plate goes (and will serve someone else, an enemy maybe): its icons go at once, even in combat
+-- when no refresh runs (seen in game 2026-11-30: buff icons on two hostile players' plates).
+InCombatLockdown=function() return true end
+fire("NAME_PLATE_UNIT_REMOVED","nameplate1"); assert(#shownKeys()==0, "plate gone: icons hidden at once")
+InCombatLockdown=function() return false end; fire("NAME_PLATE_UNIT_ADDED","nameplate1"); runTimers(); assert(#shownKeys()==1)
 BuffDiggerDB.plates="off"; ns.refreshAll(); runTimers(); print("off:", #shownKeys()); assert(#shownKeys()==0)
 CreateFrame=mk; BuffDiggerDB.plates="best"
 -- An old saved "icons = false" becomes "off".
@@ -1477,6 +1482,9 @@ do -- A Horde paladin around an Alliance player: no icon, no line, no tooltip of
   assert(not listed() and not ns.onMySide("nameplate1"), "Horde paladin: not listed")
   FACTION.nameplate1 = SECRET
   assert(listed(), "faction unreadable: kept")
+  -- Hostile (red plate: the other faction flagged, a duel, a free-for-all zone): never, faction or not.
+  HOSTILE.nameplate1 = true; assert(not listed() and not ns.onMySide("nameplate1"), "attackable: not listed")
+  HOSTILE.nameplate1 = nil
   FACTION.nameplate1 = nil
 end
 print("FACTION OK")
