@@ -1046,7 +1046,7 @@ do
   local function rowFor(key) for _, r in ipairs(rows()) do if r.def.key == key then return r end end end
   local function click(b) b._OnClick(b) end
   -- No setting lost: each key of ns.DEFAULTS in exactly one row (those without a box aside), none unknown.
-  local seen, noBox, kinds = {}, { lockWindows = true, requests = true, showAdvanced = true }, {}
+  local seen, noBox, kinds = {}, { lockWindows = true, requests = true }, {}
   for _, r in ipairs(rows()) do
     local k = r.def.key
     if r.def.kind then kinds[r.def.kind] = true end
@@ -1063,9 +1063,8 @@ do
   ns.toggleSettings(); assert(not s:IsShown()); ns.toggleSettings()
   assert(s.selectedTab == 1 and s.panels[1]:IsShown() and not s.panels[2]:IsShown(), "back on General")
   -- Fixed size; every column ends above the bottom line, with 13 priorities (#47 adds water and food).
-  local saved, n = BuffDiggerDB.showAdvanced, 0
+  local n = 0
   for _ in pairs(ns.BUFFS) do n = n + 1 end
-  BuffDiggerDB.showAdvanced = true
   assert(s:GetHeight() == 464)
   for i in ipairs(s.panels) do
     click(s.tabButtons[i])
@@ -1110,14 +1109,38 @@ do
   hover(prefs.lines[1]); assert(tip[2]:find("^Ticked"), "priority line, on its name")
   hover(prefs.reset); assert(tip[2]:find("default"), "Reset")
   GameTooltip.AddLine = nil
-  -- Key bindings: the key each one has, or Not bound.
+  -- Key bindings: the key each one has, or Not bound; set from here (#52).
   local keys; for _, r in ipairs(rows()) do if r.def.kind == "keys" then keys = r end end
-  BOUND = nil; keys._OnShow(keys); assert(keys.keys[1]._t:find("Not bound"))
-  BOUND = "F5"; keys._OnShow(keys); assert(keys.keys[1]._t == "F5"); BOUND = nil
   local said; local realNotice = ns.notice; ns.notice = function(t) said = t end
+  local kb = keys.buttons[1] -- BUFFDIGGER_BEST
+  BOUND = nil; keys._OnShow(keys); assert(kb._t:find("Not bound"))
+  BINDINGS.F5 = "BUFFDIGGER_BEST"; keys._OnShow(keys); assert(kb._t == "F5")
+  -- Left click: waits for a key; a modifier alone is not one; the key comes with its modifiers.
+  kb._OnClick(kb, "LeftButton"); assert(kb._keyboard and kb._t:find("Press a key"))
+  kb._OnKeyDown(kb, "LCTRL"); assert(kb._keyboard and BINDINGS.F5)
+  CTRL = true; kb._OnKeyDown(kb, "F"); CTRL = false
+  assert(BINDINGS["CTRL-F"] == "BUFFDIGGER_BEST" and not BINDINGS.F5 and SAVED == 2 and not kb._keyboard and kb._t == "CTRL-F", "bound, old key freed, saved")
+  -- A key taken by another action: it moves to ours, the chat says from what.
+  BINDINGS.G = "JUMP"; SAVED = nil; said = nil
+  kb._OnClick(kb, "LeftButton"); kb._OnKeyDown(kb, "G")
+  assert(BINDINGS.G == "BUFFDIGGER_BEST" and not BINDINGS["CTRL-F"] and said and said:find("JUMP"), tostring(said))
+  -- Escape cancels; so does a fight starting.
+  SAVED = nil; kb._OnClick(kb, "LeftButton"); kb._OnKeyDown(kb, "ESCAPE")
+  assert(BINDINGS.G == "BUFFDIGGER_BEST" and not BINDINGS.ESCAPE and not SAVED and not kb._keyboard and kb._t == "G")
+  kb._OnClick(kb, "LeftButton"); fire("PLAYER_REGEN_DISABLED"); assert(not kb._keyboard and kb._t == "G", "combat cancels")
+  -- Closing the window (or another tab) while waiting gives the keyboard back.
+  kb._OnClick(kb, "LeftButton"); kb._OnHide(kb); assert(not kb._keyboard and kb._t == "G", "hide cancels")
+  -- Right click unbinds every key it had (two set on the game's page).
+  BINDINGS.F6 = "BUFFDIGGER_BEST"; kb._OnClick(kb, "RightButton")
+  assert(not BINDINGS.G and not BINDINGS.F6 and SAVED == 2 and kb._t:find("Not bound"))
+  -- In combat: refused, says why.
+  local realCombat = InCombatLockdown; InCombatLockdown = function() return true end; said = nil
+  kb._OnClick(kb, "LeftButton"); assert(not kb._keyboard and said)
+  said = nil; BINDINGS.H = "BUFFDIGGER_BEST"; kb._OnClick(kb, "RightButton"); assert(BINDINGS.H and said)
+  InCombatLockdown = realCombat; BINDINGS = {}
   click(keys.control); assert(said:find("Keybindings > AddOns"), "no settings API: says where")
   -- The game's page: opened, then the window hidden; in combat or if the call fails, it says where.
-  local opened, fails, realCombat = nil, false, InCombatLockdown
+  local opened, fails = nil, false
   C_SettingsUtil = { OpenSettingsPanel = function(id) if fails then error("blocked") end opened = id end }
   Settings = { KEYBINDINGS_CATEGORY_ID = 42 }
   said = nil; s:Show(); click(keys.control); assert(opened == 42 and not s:IsShown() and not said, "opened, window hidden")
@@ -1126,36 +1149,19 @@ do
   said = nil; fails = true; click(keys.control)
   assert(s:IsShown() and said:find("Keybindings > AddOns"), "call fails: says where, window kept")
   C_SettingsUtil, Settings, ns.notice = nil, nil, realNotice
-  -- Simple: no advanced row, the others follow without a hole. The box shows them all, and is kept.
-  local function noHole(panel)
-    for _, col in ipairs(panel.columns) do
-      local y = -32
-      for _, r in ipairs(col) do if r:IsShown() then
-        if r.def.title and y ~= -32 then y = y - 8 end
-        assert(r.y == y, "hole above "..tostring(r.def.key or r.def.title or r.def.kind)); y = y - r.h
-      end end
-    end
-  end
-  assert(ns.DEFAULTS.showAdvanced == false)
-  local adv = s.advanced
-  adv.GetChecked = function() return false end; click(adv); assert(BuffDiggerDB.showAdvanced == false)
-  BuffDiggerDB.debug = true
+  -- Every row shown; centred: both columns hold rows, so the margins left and right are equal.
   for i, p in ipairs(s.panels) do
     click(s.tabButtons[i])
-    for _, r in ipairs(p.rows) do assert((r:IsShown() and true or false) == not r.def.advanced, "simple mode: "..tostring(r.def.key or r.def.title)) end
-    noHole(p)
+    for _, r in ipairs(p.rows) do assert(r:IsShown(), "hidden: "..tostring(r.def.key or r.def.title)) end
+    for c, col in ipairs(p.columns) do assert(#col > 0, ("tab %d: column %d empty, the tab looks off-centre"):format(i, c)) end
   end
-  assert(not rowFor("debug"):IsShown() and BuffDiggerDB.debug == true, "hidden, still on")
-  adv.GetChecked = nil; click(adv); assert(BuffDiggerDB.showAdvanced == true and rowFor("debug"):IsShown() and rowFor("delay"):IsShown(), "every tab laid out again")
-  for _, p in ipairs(s.panels) do noHole(p) end
-  BuffDiggerDB.debug = false
-  -- Phrases: the 4th tab, a panel of the window, no window of its own; no advanced box on it.
+  -- Phrases: the 4th tab, a panel of the window, no window of its own.
   local pw = _G.BuffDiggerPhrases
   assert(s.panels[4] == pw and pw:GetParent() == s, "Phrases is a tab")
   for _, name in ipairs(UISpecialFrames) do assert(name ~= "BuffDiggerPhrases", "no window of its own") end
-  click(s.tabButtons[4]); assert(pw:IsShown() and not s.panels[1]:IsShown() and not s.advanced:IsShown())
-  click(s.tabButtons[1]); assert(s.advanced:IsShown() and not pw:IsShown())
-  BuffDiggerDB.showAdvanced = saved; s:Hide()
+  click(s.tabButtons[4]); assert(pw:IsShown() and not s.panels[1]:IsShown())
+  click(s.tabButtons[1]); assert(not pw:IsShown())
+  s:Hide()
 end
 print("SETTINGS OK")
 -- #38: requests are per character. Each character has its own BuffDiggerCharDB (the game swaps it at

@@ -154,7 +154,7 @@ end
 local PAD, COL_W, ROW_H, GAP = 16, 296, 24, 8
 local LEFT_X, RIGHT_X = PAD, PAD + COL_W + 24
 local WIDTH, HEIGHT, TOP = RIGHT_X + COL_W + PAD, 464, -32 -- 648 x 464, every tab
-local LIMIT = -(HEIGHT - PAD - ROW_H - GAP) -- columns end above the bottom line (Show advanced options)
+local LIMIT = -(HEIGHT - PAD) -- columns end above the bottom margin
 
 local HOW_TO = {
   "Click a buff icon to ask for that buff, a name in Get buffs to target them. Shift-click: /say instead of whisper (or the reverse). Get buffs: Ctrl-click ticks buffs, the arrow asks for them all at once.",
@@ -170,8 +170,8 @@ local KEYS_PATH = "Esc > Options > Keybindings > AddOns > Buff Digger"
 
 -- Rows of each tab: { tab name, left column, right column }. A row is a group title ({ title = ... })
 -- or a setting: `key` in BuffDiggerDB, `kind` (check when none), `label`, `tip` (what it changes in
--- game), `advanced` (shown with Show advanced options only). Other kinds: plates (the game's own
--- friendly nameplates), prefs (my buff priorities), help, keys (key bindings).
+-- game). Other kinds: plates (the game's own friendly nameplates), prefs (my buff priorities), help,
+-- keys (key bindings).
 local TABS = {
   { "General", {
     { title = "Nameplates" },
@@ -186,15 +186,15 @@ local TABS = {
       tip = "Shows the Get buffs window: players around you and the buffs they can give you. Click an icon to ask. Same as right-clicking the minimap button." },
     { key = "give", label = "Give buffs window: who lacks my buffs",
       tip = "Shows the Give buffs window: players around you who lack one of your buffs. Click an icon to cast it on them (out of combat). Same as Shift + right-clicking the minimap button." },
-    { key = "nearbyUseful", advanced = true, label = "Get buffs: only those with something better",
+    { key = "nearbyUseful", label = "Get buffs: only those with something better",
       tip = "Get buffs lists only players who can give you something: a buff you lack, a higher rank, or one running out." },
-    { key = "windowStyle", kind = "choice", choices = WINDOW_STYLES, translate = true, advanced = true,
+    { key = "windowStyle", kind = "choice", choices = WINDOW_STYLES, translate = true,
       after = function() ns.applyStyle() end, label = "Window style",
       tip = "How Get buffs, Give buffs and Requests look. Classic: Blizzard's frame. Minimal: see-through, fades when the mouse leaves." },
-    { title = "Other", advanced = true },
-    { key = "gameMenu", advanced = true, label = "Buff requests in the right-click menu",
+    { title = "Other" },
+    { key = "gameMenu", label = "Buff requests in the right-click menu",
       tip = "Adds Buff Digger's buff requests to the game's right-click menu on a player, a party or a raid frame." },
-    { key = "debug", advanced = true, label = "Debug messages in chat",
+    { key = "debug", label = "Debug messages in chat",
       tip = "Prints Buff Digger's notes in chat: what it decided and why, Blizzard blocks, other Buff Digger users found. Useful for bug reports." },
   }, {
     { title = "How to use" },
@@ -206,10 +206,10 @@ local TABS = {
   { "Buffs", {
     { kind = "prefs" },
   }, {
-    { title = "When to ask again", advanced = true },
-    { key = "delay", kind = "cycle", choices = DELAYS, advanced = true, label = "Wait before asking the same player again",
+    { title = "When to ask again" },
+    { key = "delay", kind = "cycle", choices = DELAYS, label = "Wait before asking the same player again",
       tip = "How long Buff Digger waits before letting you ask the same player again, so nobody gets spammed." },
-    { key = "refreshBefore", kind = "cycle", choices = REFRESH_CHOICES, advanced = true,
+    { key = "refreshBefore", kind = "cycle", choices = REFRESH_CHOICES,
       label = "Ask again when a buff has less left than",
       tip = "A buff with less time left than this counts as missing, so you can ask for it again. Never: only missing buffs." },
   } },
@@ -221,7 +221,7 @@ local TABS = {
       tip = "How those messages sound: Casual, Polite or Role play. Try one in the Phrases tab." },
     { key = "useSay", label = "Ask in /say by default (not whisper)",
       tip = "A click on a buff icon asks in /say instead of a whisper. Shift + click does the other one." },
-    { key = "targetOnAsk", advanced = true, label = "Get buffs: target the player I ask",
+    { key = "targetOnAsk", label = "Get buffs: target the player I ask",
       tip = "Asking from the Get buffs window also targets that player." },
   }, {
     { title = "Thanks" },
@@ -229,14 +229,14 @@ local TABS = {
       tip = "Clicking Thank sends a thank-you in the channel you asked in (whisper or /say)." },
     { key = "thank", label = "/thank emote when I click Thank",
       tip = "Clicking Thank also does the /thank emote on that player." },
-    { key = "thankGifts", advanced = true, label = "Thank line for buffs I didn't ask for",
+    { key = "thankGifts", label = "Thank line for buffs I didn't ask for",
       tip = "When someone buffs you without being asked, a Thank line shows in Get buffs too, so you can thank them." },
     { title = "Requests from other Buff Digger users" },
     { key = "acceptRequests", label = "Accept requests from Buff Digger users",
       tip = "Other Buff Digger users can ask you for a buff without a whisper: their requests go to the Requests window (Ctrl + right-click the minimap button). Off: you don't get them." },
-    { key = "requestSound", advanced = true, label = "Sound when a request arrives",
+    { key = "requestSound", label = "Sound when a request arrives",
       tip = "Plays a sound when another Buff Digger user asks you for a buff." },
-    { key = "requestMarkers", advanced = true, label = "Marker above players who request a buff",
+    { key = "requestMarkers", label = "Marker above players who request a buff",
       tip = "Shows a big pulsing icon above the nameplate of a player asking you for a buff." },
   } },
   { "Phrases" }, -- its own panel: buildPhrases()
@@ -455,23 +455,62 @@ local function openKeyBindings()
   if ok then settings:Hide() else ns.notice(L["Key bindings: %s."]:format(L[KEYS_PATH])) end
 end
 
--- Buff Digger's key bindings and the key each one has (decision on #52: they were too well hidden).
+-- Buff Digger's key bindings, set from here (#52: the game's page hid them too well). Left click,
+-- then a key with its modifiers (Escape cancels); right click unbinds. Out of combat only: the
+-- game refuses binding changes and keyboard capture in a fight.
+local function bindingName(action) return _G["BINDING_NAME_" .. action] or action end
+-- A modifier alone isn't a key. Blizzard's own test when there (unverified in Forever): a Lua error
+-- there would leave the keyboard captured.
+local ignored = IsKeyPressIgnoredForBinding or function(key) return key:match("SHIFT$") or key:match("CTRL$") or key:match("ALT$") end
+
 function BUILD.keys(row, def)
-  local keys, listH = {}, #KEYS * 16 + 4
-  row.keys = keys
-  for i, action in ipairs(KEYS) do
-    local y = -(i - 1) * 16
-    text(row, "GameFontHighlightSmall", 4, y, COL_W - 100, _G["BINDING_NAME_" .. action]):SetWordWrap(false)
-    keys[i] = text(row, "GameFontNormalSmall", COL_W - 92, y, 92, "")
-    keys[i]:SetWordWrap(false)
-    keys[i]:SetJustifyH("RIGHT")
+  local buttons, step = {}, 22
+  row.buttons = buttons
+  local function show(b)
+    local key = GetBindingKey(b.action)
+    b:SetText(key and GetBindingText(key) or ("|cff808080" .. L["Not bound"] .. "|r"))
   end
-  row:SetScript("OnShow", function()
-    for i, action in ipairs(KEYS) do
-      local key = GetBindingKey(action)
-      keys[i]:SetText(key and (GetBindingText and GetBindingText(key) or key) or ("|cff808080" .. L["Not bound"] .. "|r"))
+  local function stop(b) b:EnableKeyboard(false); b:SetScript("OnKeyDown", nil); show(b) end
+  local function cancel(b) if b:GetScript("OnKeyDown") then stop(b) end end -- only if waiting: no call in combat
+  local function bind(b, key) -- nil: unbind
+    for _, old in ipairs({ GetBindingKey(b.action) }) do SetBinding(old) end -- every key it had
+    if key then
+      local taken = GetBindingAction(key)
+      if taken ~= "" and taken ~= b.action then
+        ns.notice(L["%s was bound to %s: now %s."]:format(GetBindingText(key), bindingName(taken), bindingName(b.action)))
+      end
+      SetBinding(key, b.action)
     end
-  end)
+    SaveBindings(GetCurrentBindingSet())
+    show(b)
+  end
+  for i, action in ipairs(KEYS) do
+    local y = -(i - 1) * step
+    text(row, "GameFontHighlightSmall", 4, y - 5, COL_W - 112, bindingName(action)):SetWordWrap(false)
+    local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    b:SetSize(104, 20)
+    b:SetPoint("TOPRIGHT", 0, y)
+    b.action = action
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function(self, button)
+      if InCombatLockdown() then ns.notice(L["Key bindings can't change in combat."]) return end
+      for _, other in ipairs(buttons) do cancel(other) end
+      if button == "RightButton" then bind(self) return end
+      self:SetText(L["Press a key..."])
+      self:EnableKeyboard(true)
+      self:SetScript("OnKeyDown", function(_, key)
+        if key == "ESCAPE" then stop(self)
+        elseif not ignored(key) then stop(self); bind(self, CreateKeyChordStringUsingMetaKeyState(key)) end
+      end)
+    end)
+    b:SetScript("OnHide", cancel)
+    b:RegisterEvent("PLAYER_REGEN_DISABLED") -- still allowed then: the fight hasn't locked us yet
+    b:SetScript("OnEvent", cancel)
+    tip(b, bindingName(action), L["Left click, then press a key (with Alt, Ctrl or Shift if you like). Escape: cancel. Right click: unbind."])
+    buttons[i] = b
+  end
+  row:SetScript("OnShow", function() for _, b in ipairs(buttons) do show(b) end end)
+  local listH = #KEYS * step + 4
   local open = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
   open:SetSize(160, 22)
   open:SetPoint("TOPLEFT", 0, -listH)
@@ -586,21 +625,15 @@ local function buildPanel(tab)
   return panel
 end
 
--- Top to bottom in each column, a gap before each group title but the first. Without Show advanced
--- options, advanced rows are hidden and leave no hole.
+-- Top to bottom in each column, a gap before each group title but the first.
 local function layout(panel)
   for _, column in ipairs(panel.columns) do
     local y = TOP
     for _, row in ipairs(column) do
-      local shown = BuffDiggerDB.showAdvanced or not row.def.advanced
-      row:SetShown(shown)
-      if shown then
-        if row.measure then row.h = row.measure(); row:SetHeight(row.h) end
-        if row.def.title and y ~= TOP then y = y - GAP end
-        row:SetPoint("TOPLEFT", column.x, y)
-        row.y = y
-        y = y - row.h
-      end
+      if row.measure then row.h = row.measure(); row:SetHeight(row.h) end
+      if row.def.title and y ~= TOP then y = y - GAP end
+      row:SetPoint("TOPLEFT", column.x, y)
+      y = y - row.h
     end
     column.bottom = y
   end
@@ -610,7 +643,6 @@ local function selectTab(i)
   PanelTemplates_SetTab(settings, i)
   for j, panel in ipairs(settings.panels) do panel:SetShown(j == i) end
   layout(settings.panels[i])
-  settings.advanced:SetShown(#settings.panels[i].rows > 0) -- not on Phrases
 end
 
 -- ---------------------------------------------------------------- my own phrases (#20)
@@ -695,8 +727,8 @@ local function buildPhrases()
   end
   for i, k in ipairs(PHRASE_KINDS) do
     local t = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
-    t:SetSize(84, 22)
-    t:SetPoint("TOPLEFT", PAD + (i - 1) * 88, TOP - 52)
+    t:SetSize(116, 22)
+    t:SetPoint("TOPLEFT", PAD + (i - 1) * 122, TOP - 52)
     t:SetText(L[k[2]])
     t.kind = k[1]
     t:SetScript("OnClick", function() show(k[1]) end)
@@ -753,16 +785,6 @@ local function buildSettings()
   end
   settings.tabButtons[1]:SetPoint("TOPLEFT", settings, "BOTTOMLEFT", 12, 2)
   PanelTemplates_SetNumTabs(settings, #TABS) -- anchors the other tabs, each after the one before
-
-  -- Bottom left, on every tab: simple (the default) or every setting. A first try (#52), easy to
-  -- take out: nothing else depends on it but layout().
-  local def = { key = "showAdvanced", label = "Show advanced options",
-    tip = "Shows every setting. Hidden settings keep working with the value they have.",
-    after = function() for _, panel in ipairs(settings.panels) do layout(panel) end end }
-  settings.advanced = BUILD.check(settings, def)
-  settings.advanced:ClearAllPoints()
-  settings.advanced:SetPoint("BOTTOMLEFT", PAD, PAD)
-  tip(settings.advanced, L[def.label], L[def.tip])
 end
 
 -- Minimap left click, /bd config: always opens on General (#52).

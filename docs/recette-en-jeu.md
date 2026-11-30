@@ -261,14 +261,15 @@ Le merci ne part que d'un clic ou d'une touche : buff demandé, ou cadeau d'un j
 | # | Test | Ce qu'on doit voir |
 |---|---|---|
 | 107 | Clic gauche sur le bouton de la minicarte, puis `/bd config` | La fenêtre s'ouvre sur *General* ; 4 onglets sous le cadre, avec l'art Blizzard (comme la fenêtre Personnage), *General* sélectionné |
-| 108 | Passer par les 4 onglets, case *Show advanced options* cochée puis décochée | Le cadre garde sa taille ; rien ne déborde ni ne se chevauche, dans aucun onglet ni aucun mode ; en simple, pas de trou à la place des lignes cachées ; *Buffs* sans la case : liste et *Reset to default* au-dessus d'elle |
-| 109 | Cocher *Show advanced options*, `/reload`, rouvrir | Toujours cochée, les réglages avancés visibles |
-| 110 | Mode avancé : cocher *Debug messages in chat* ; décocher *Show advanced options* ; faire une demande | La ligne est cachée, mais les messages de debug s'impriment toujours |
+| 108 | Passer par les 4 onglets | Le cadre garde sa taille ; tous les réglages visibles, rien ne déborde ni ne se chevauche ; *Buffs* centré comme les autres onglets : priorités à gauche, *When to ask again* à droite, marges gauche et droite égales ; *Reset to default* dans le cadre |
+| 109 | (retiré : plus de *Show advanced options*) | |
+| 110 | (retiré : plus de *Show advanced options*) | |
 | 111 | Survoler une case, puis son libellé ; un bouton à choix et son libellé ; une ligne des priorités ; *Reset to default* | Une infobulle : le libellé, puis ce que le réglage change ; cliquer sur le libellé d'une case la coche |
-| 112 | *General* > *Key bindings* : sans raccourci, puis après en avoir assigné un | *Not bound* en gris, puis la touche ; *Set key bindings...* ouvre la page des raccourcis du jeu (sinon un message dit où la trouver : noter lequel) ; rouvrir les réglages montre la nouvelle touche |
-| 113 | Onglet *Phrases* : taper une phrase, *Try one*, changer de cas, *Start from Buff Digger's* | Comme l'ancienne fenêtre, dans le cadre ; infobulle sur chaque cas ; pas de case *Show advanced options* sur cet onglet |
+| 112 | *General* > *Key bindings* : clic gauche sur le bouton d'un raccourci non attribué, puis Ctrl+F ; `/reload` ; rouvrir | Le bouton dit *Press a key...*, puis *CTRL-F* (avant : *Not bound* en gris) ; la touche marche ; toujours là après `/reload` et dans *Esc > Options > Keybindings > AddOns* ; *Set key bindings...* ouvre toujours la page du jeu (sinon un message dit où la trouver : noter lequel) |
+| 113 | Onglet *Phrases* : taper une phrase, *Try one*, changer de cas, *Start from Buff Digger's* | Comme l'ancienne fenêtre, dans le cadre ; infobulle sur chaque cas |
 | 114 | Échap avec la fenêtre ouverte (sur *Phrases*, curseur hors de la zone de texte) | La fenêtre se ferme ; rouverte, elle revient sur *General* |
-| 115 | Fenêtre ouverte, entrer en combat ; changer une case, un choix, d'onglet | Aucune erreur, les réglages restent utilisables ; *Set key bindings...* en combat donne le chemin au lieu d'ouvrir la page |
+| 115 | Fenêtre ouverte, entrer en combat ; changer une case, un choix, d'onglet | Aucune erreur, les réglages restent utilisables ; un bouton de raccourci en combat dit qu'on ne peut pas ; *Set key bindings...* en combat donne le chemin au lieu d'ouvrir la page |
+| 132 | Raccourcis : clic gauche, Maj seule puis Échap ; clic gauche puis une touche déjà prise (ex. Espace) ; clic droit ; clic gauche puis entrer en combat avant d'appuyer | Maj seule ne s'attribue pas, Échap annule sans fermer la fenêtre ; la touche prise passe à Buff Digger, le chat dit à quelle action elle était (la remettre ensuite) ; clic droit efface (*Not bound*) ; le combat annule l'attente, le clavier n'est pas bloqué, aucune erreur Lua (ADDON_ACTION_BLOCKED compris) |
 
 ## Eau et nourriture du mage (#47)
 

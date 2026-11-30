@@ -59,7 +59,6 @@ ns.DEFAULTS = {
   targetOnAsk = false, -- Get buffs: asking for a buff also targets the player (#14)
   requestMarkers = true, -- big pulsing icon above the nameplate of a Buff Digger user asking me (#15)
   gameMenu = true, -- buff request lines in the game's right-click menu on a player (#17)
-  showAdvanced = false, -- settings window: show the advanced settings too (#52)
 }
 
 -- ---------------------------------------------------------------- bets (diagnostics)
@@ -1344,6 +1343,7 @@ frame:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
     -- Up to 0.6.x: automatic thanks, now gone (#37).
     BuffDiggerDB.thankByHand, BuffDiggerDB.thankByHandOn, BuffDiggerDB.emoteNeedsClick = nil, nil, nil
     BuffDiggerDB.thanksPos = nil -- the Thanks window, gone
+    BuffDiggerDB.showAdvanced = nil -- the settings' simple / advanced mode, gone (#52)
     for k, v in pairs(ns.DEFAULTS) do
       if BuffDiggerDB[k] == nil then BuffDiggerDB[k] = v end
     end
