@@ -170,8 +170,8 @@ local KEYS_PATH = "Esc > Options > Keybindings > AddOns > Buff Digger"
 
 -- Rows of each tab: { tab name, left column, right column }. A row is a group title ({ title = ... })
 -- or a setting: `key` in BuffDiggerDB, `kind` (check when none), `label`, `tip` (what it changes in
--- game). Other kinds: plates (the game's own
--- friendly nameplates), prefs (my buff priorities), help, keys (key bindings).
+-- game). Other kinds: plates (the game's own friendly nameplates), prefs (my buff priorities), help,
+-- keys (key bindings).
 local TABS = {
   { "General", {
     { title = "Nameplates" },
@@ -631,7 +631,6 @@ local function layout(panel)
       if row.measure then row.h = row.measure(); row:SetHeight(row.h) end
       if row.def.title and y ~= TOP then y = y - GAP end
       row:SetPoint("TOPLEFT", column.x, y)
-      row.y = y
       y = y - row.h
     end
     column.bottom = y
