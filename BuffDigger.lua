@@ -827,9 +827,10 @@ end
 local shownPlates = {}
 
 -- A player who can buff me: friendly AND of my faction (#45). Seen in game: players of the other
--- faction got icons, Get buffs lines and the tooltip line. Faction unreadable (secret, nil): kept.
+-- faction got icons, Get buffs lines and the tooltip line. Faction unreadable (secret, nil): kept,
+-- unless I can attack them (red plate, 2026-11-30).
 function ns.onMySide(unit)
-  if not truthy(UnitIsFriend("player", unit)) then return false end
+  if not truthy(UnitIsFriend("player", unit)) or truthy(UnitCanAttack("player", unit)) then return false end
   local theirs, mine = UnitFactionGroup(unit), UnitFactionGroup("player")
   return not (readable(theirs) and readable(mine) and theirs and mine and theirs ~= mine)
 end
@@ -1257,6 +1258,7 @@ frame:RegisterEvent("ADDON_ACTION_BLOCKED")
 frame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 frame:RegisterUnitEvent("UNIT_AURA", "player")
 pcall(frame.RegisterEvent, frame, "ADDON_RESTRICTION_STATE_CHANGED") -- Midnight: auras readable again
+frame:RegisterEvent("UNIT_FACTION") -- a player in sight turns hostile (PvP flag): no plate event
 frame:RegisterEvent("CVAR_UPDATE") -- the look of friendly plates changed elsewhere (#22)
 frame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 frame:RegisterUnitEvent("UNIT_SPELLCAST_SENT", "player")
@@ -1403,6 +1405,8 @@ frame:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
   elseif event == "ADDON_RESTRICTION_STATE_CHANGED" then
     if stale then reconcile() end
     ns.refreshAll()
+  elseif event == "UNIT_FACTION" then
+    if a1 and shownPlates[a1] then ns.refreshAll() end
   elseif event == "CVAR_UPDATE" then
     if type(a1) == "string" and ns.PLATE_CVARS[a1:lower()] then ns.refreshAll() end
   elseif event == "NAME_PLATE_UNIT_ADDED" then
@@ -1411,6 +1415,7 @@ frame:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
   elseif event == "NAME_PLATE_UNIT_REMOVED" then
     shownPlates[a1] = nil
     for _, m in pairs(markers) do if m.unit == a1 then m:Hide() end end -- before the plate serves someone else
+    hideIcons(a1) -- same: not a quarter second later (REFRESH_DELAY), on a plate already reused
     ns.refreshAll()
   elseif event == "UNIT_AURA" then
     -- In combat the payload is secret: what landed then is read once the fight ends (a Thank line if asked).
