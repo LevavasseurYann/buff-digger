@@ -356,11 +356,12 @@ for _, mode in ipairs({"best","hint"}) do
   BuffDiggerDB.plates=mode; BuffDiggerCharDB.asked={}; ns.refreshAll(); runTimers()
   print(mode..":", table.concat(shownKeys(), ",")); assert(#shownKeys()==1 and shownKeys()[1]=="nil")
 end
--- The plate goes (and will serve someone else, an enemy maybe): its icons go at once, even in combat
--- when no refresh runs (seen in game 2026-11-30: buff icons on two hostile players' plates).
-InCombatLockdown=function() return true end
+-- The plate goes (and may serve an enemy next): its icons go at once, not at the next refresh.
 fire("NAME_PLATE_UNIT_REMOVED","nameplate1"); assert(#shownKeys()==0, "plate gone: icons hidden at once")
-InCombatLockdown=function() return false end; fire("NAME_PLATE_UNIT_ADDED","nameplate1"); runTimers(); assert(#shownKeys()==1)
+fire("NAME_PLATE_UNIT_ADDED","nameplate1"); runTimers(); assert(#shownKeys()==1)
+-- He turns hostile (PvP flag) with no plate event: UNIT_FACTION redraws without him.
+HOSTILE.nameplate1=true; fire("UNIT_FACTION","nameplate1"); runTimers(); assert(#shownKeys()==0, "turned hostile: icon gone")
+HOSTILE.nameplate1=nil; fire("UNIT_FACTION","nameplate1"); runTimers(); assert(#shownKeys()==1)
 BuffDiggerDB.plates="off"; ns.refreshAll(); runTimers(); print("off:", #shownKeys()); assert(#shownKeys()==0)
 CreateFrame=mk; BuffDiggerDB.plates="best"
 -- An old saved "icons = false" becomes "off".
