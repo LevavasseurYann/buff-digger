@@ -1123,8 +1123,11 @@ do
   SAVED = nil; kb._OnClick(kb, "LeftButton"); kb._OnKeyDown(kb, "ESCAPE")
   assert(BINDINGS.G == "BUFFDIGGER_BEST" and not BINDINGS.ESCAPE and not SAVED and not kb._keyboard and kb._t == "G")
   kb._OnClick(kb, "LeftButton"); fire("PLAYER_REGEN_DISABLED"); assert(not kb._keyboard and kb._t == "G", "combat cancels")
-  -- Right click unbinds.
-  kb._OnClick(kb, "RightButton"); assert(not BINDINGS.G and SAVED == 2 and kb._t:find("Not bound"))
+  -- Closing the window (or another tab) while waiting gives the keyboard back.
+  kb._OnClick(kb, "LeftButton"); kb._OnHide(kb); assert(not kb._keyboard and kb._t == "G", "hide cancels")
+  -- Right click unbinds every key it had (two set on the game's page).
+  BINDINGS.F6 = "BUFFDIGGER_BEST"; kb._OnClick(kb, "RightButton")
+  assert(not BINDINGS.G and not BINDINGS.F6 and SAVED == 2 and kb._t:find("Not bound"))
   -- In combat: refused, says why.
   local realCombat = InCombatLockdown; InCombatLockdown = function() return true end; said = nil
   kb._OnClick(kb, "LeftButton"); assert(not kb._keyboard and said)

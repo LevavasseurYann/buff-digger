@@ -34,7 +34,7 @@ PanelTemplates_SetNumTabs=function(f,n) f.numTabs=n end; PanelTemplates_SetTab=f
 CreateFrame=function(_,name,parent)local o=obj(); rawset(o,"_parent",parent); if name then _G[name]=o end; return o end
 UIParent, Minimap, UISpecialFrames, GameTooltip = obj(), obj(), {}, obj()
 SlashCmdList={}; TIMERS={}; C_Timer={After=function(_,f) TIMERS[#TIMERS+1]=f end, NewTicker=function() end}; function runTimers() local t=TIMERS; TIMERS={}; for _,f in ipairs(t) do f() end end; IsInInstance=function() return false end; PlaySound=function() end; SOUNDKIT={TELL_MESSAGE=1}; wipe=function(t) for k in pairs(t) do t[k]=nil end end; tremove=table.remove; unpack=unpack; tinsert=table.insert; strtrim=function(s) return (s:gsub("^%s+",""):gsub("%s+$","")) end
-time=os.time; date=os.date; NOW=1000; GetTime=function() return NOW end; debugprofilestop=function() return os.clock()*1000 end; BOUND=nil; GetBindingKey=function(a) for k,v in pairs(BINDINGS) do if v==a then return k end end return BOUND end; print=print; GetLocale=function() return "frFR" end
+time=os.time; date=os.date; NOW=1000; GetTime=function() return NOW end; debugprofilestop=function() return os.clock()*1000 end; BOUND=nil; GetBindingKey=function(a) local t={} for k,v in pairs(BINDINGS) do if v==a then t[#t+1]=k end end if not t[1] then return BOUND end table.sort(t) return unpack(t) end; print=print; GetLocale=function() return "frFR" end
 -- Key bindings set from the settings window (#52): key -> action, SAVED = the set last saved.
 BINDINGS={}; SetBinding=function(k,a) BINDINGS[k]=a; return true end; GetBindingAction=function(k) return BINDINGS[k] or "" end
 GetCurrentBindingSet=function() return 2 end; SaveBindings=function(set) SAVED=set end; GetBindingText=function(k) return k end

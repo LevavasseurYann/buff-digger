@@ -459,6 +459,9 @@ end
 -- then a key with its modifiers (Escape cancels); right click unbinds. Out of combat only: the
 -- game refuses binding changes and keyboard capture in a fight.
 local function bindingName(action) return _G["BINDING_NAME_" .. action] or action end
+-- A modifier alone isn't a key. Blizzard's own test when there (unverified in Forever): a Lua error
+-- there would leave the keyboard captured.
+local ignored = IsKeyPressIgnoredForBinding or function(key) return key:match("SHIFT$") or key:match("CTRL$") or key:match("ALT$") end
 
 function BUILD.keys(row, def)
   local buttons, step = {}, 22
@@ -470,8 +473,7 @@ function BUILD.keys(row, def)
   local function stop(b) b:EnableKeyboard(false); b:SetScript("OnKeyDown", nil); show(b) end
   local function cancel(b) if b:GetScript("OnKeyDown") then stop(b) end end -- only if waiting: no call in combat
   local function bind(b, key) -- nil: unbind
-    local old = GetBindingKey(b.action)
-    if old then SetBinding(old) end
+    for _, old in ipairs({ GetBindingKey(b.action) }) do SetBinding(old) end -- every key it had
     if key then
       local taken = GetBindingAction(key)
       if taken ~= "" and taken ~= b.action then
@@ -498,7 +500,7 @@ function BUILD.keys(row, def)
       self:EnableKeyboard(true)
       self:SetScript("OnKeyDown", function(_, key)
         if key == "ESCAPE" then stop(self)
-        elseif not IsKeyPressIgnoredForBinding(key) then stop(self); bind(self, CreateKeyChordStringUsingMetaKeyState(key)) end
+        elseif not ignored(key) then stop(self); bind(self, CreateKeyChordStringUsingMetaKeyState(key)) end
       end)
     end)
     b:SetScript("OnHide", cancel)
