@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - **Fix:** no more buff icons on enemy players' nameplates. A player you can attack (red nameplate) is never offered, whatever their faction, and loses the icons as soon as they turn hostile; a nameplate the game hands to someone else drops our icons at once.
 - **Fix:** a buff in your priorities that this version doesn't know (saved by a newer Buff Digger, after going back to an older one) no longer throws an error on every nameplate: it is dropped when you log in.
