@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Role play that knows who you're asking.** In *Role play*, a paladin, a priest, a druid or a mage now hears a request in their own words, not just for a new buff but for a better rank, a refresh, a blessing swap or several buffs at once: the Light for a paladin, faith and prayer for a priest, the wilds for a druid, the arcane for a mage ("My Mark of the Wild withers, friend. Would you make it bloom anew?"). Water and food from a mage too: "A conjured flask for a thirsty traveler, magus? [Conjure Water] (lvl 23)". Your thank-you plays along ("Elune watch over you, friend!"), and still never ends the way your request did. English and French; other classes and languages keep the neutral Role play.
+
 ## 1.4.0
 
 - **Fix:** no more buff icons on enemy players' nameplates. A player you can attack (red nameplate) is never offered, whatever their faction, and loses the icons as soon as they turn hostile; a nameplate the game hands to someone else drops our icons at once.

@@ -191,11 +191,11 @@ local THANK_GAP = 60
 local lastThank = {}
 
 -- Always from a click or a key (#37): /say and the emote go out at once.
-local function thank(name, request)
+local function thank(name, class, request)
   -- A thank-you in the same channel as the request.
   request.thanked = true -- answered: one thank-you per request
   if BuffDiggerDB.thankMessage then
-    local text = ns.thanks(BuffDiggerDB.language, BuffDiggerDB.tone)
+    local text = ns.thanks(BuffDiggerDB.language, BuffDiggerDB.tone, class)
     if request.channel == "SAY" then
       send(name .. " : " .. text, "SAY")
     else
@@ -272,7 +272,7 @@ function ns.thankBuffer(name, flip)
   if flip then
     request = { channel = request.channel == "SAY" and "WHISPER" or "SAY", target = request.target or e.target }
   end
-  thank(e.name, request)
+  thank(e.name, e.class, request)
   lastThank[e.name] = time()
 end
 
