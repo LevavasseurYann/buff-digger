@@ -11,6 +11,7 @@ local BUFFS, rankAt, L = ns.BUFFS, ns.rankAt, ns.L
 -- Chat stays for what the player typed (/bd ...) and for debug. Everything else is discreet:
 -- the answer to a click goes to the yellow text mid-screen (like "Out of range"), which fades;
 -- what happens on its own (thanks waiting, Blizzard blocks...) only shows with "Debug messages".
+-- One exception, a setting (#50): a request from another Buff Digger user gets a chat line.
 local function say(...) print("|cff66ccff[Buff Digger]|r", ...) end
 ns.say = say
 local function notice(text)

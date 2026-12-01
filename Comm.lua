@@ -217,7 +217,7 @@ local function onRequest(full, key, kind)
   local w = ns.requestsWindow
   if BuffDiggerDB.requestChat and not (w and w:IsShown()) then
     ns.say(L["%s asks you for %s. Ctrl + right-click the minimap button or /bd requests."]
-      :format(name, C_Spell.GetSpellLink(buff.id) or buff.name or key))
+      :format(name, C_Spell.GetSpellLink(buff.id) or buff.en))
   end
   ns.refreshIncoming()
 end

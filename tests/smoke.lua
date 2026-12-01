@@ -1844,6 +1844,8 @@ do
   ask("Khadgar")
   assert(#lines==1 and lines[1]:find("Khadgar") and lines[1]:find("spell:1243") and lines[1]:find("/bd requests"), "one line: "..tostring(lines[1]))
   ask("Khadgar"); assert(#lines==1, "same sender within SENDER_GAP: no second line")
+  fire("CHAT_MSG_ADDON","BuffDigger","ADD:spirit:new","WHISPER","Khadgar-Realm"); assert(#lines==1, "ADD: no second line")
+  fire("CHAT_MSG_ADDON","BuffDigger","REQ:wild:new","WHISPER","Jaina-Realm"); assert(#lines==1, "refused (unknown spell): no line")
   T=T+60; BuffDiggerDB.requestChat=false; ask("Khadgar"); assert(#lines==1, "setting off: no line")
   BuffDiggerDB.requestChat=true; BuffDiggerDB.requests=true; ns.applyWindows()
   T=T+60; ask("Khadgar"); assert(#lines==1, "Requests open: no line")
