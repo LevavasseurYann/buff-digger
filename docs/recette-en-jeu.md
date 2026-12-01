@@ -328,3 +328,18 @@ Get buffs ouverte, avec au moins une ligne ambrée (demande envoyée) et une lig
 | 156 | Le son à côté d'une vraie invitation de groupe | Noter si on les confond encore une fois la ligne présente (sinon : un son distinct, à rouvrir dans #50) |
 | 157 | A demande Robustesse + Esprit divin (Ctrl+clic) | Une seule ligne, pour le premier buff ; les deux icônes dans Requests |
 | 158 | En ville, trois joueurs Buff Digger demandent en quelques secondes | Une ligne par joueur, pas plus ; noter si c'est trop |
+
+## Role play selon la classe (#51) — *Tone* : Role play, en anglais puis en français ; remplace la 2e moitié de la 102
+
+| # | Test | Ce qu'on doit voir |
+|---|---|---|
+| 160 | Demander un nouveau buff à un paladin, un prêtre, un druide, un mage | Une phrase de sa classe : la Lumière (paladin), la foi ou la prière (prêtre), la nature ou les bois (druide), les arcanes (mage) ; lien du sort cliquable |
+| 161 | Rang supérieur (*upgrade*) puis rafraîchissement (*refresh*) chez ces quatre classes | Une phrase de sa classe aussi : la 102 attendait encore la phrase RP neutre pour ces deux cas |
+| 162 | Paladin : remplacer sa bénédiction (*replace*) | Une phrase de paladin (la Lumière, la bénédiction) |
+| 163 | Ctrl+clic deux buffs d'un prêtre (Fort + Esprit), puis d'un druide (Marque + Épines) | Un seul MP, une phrase de sa classe, les deux liens |
+| 164 | Mage : eau, nourriture, puis les deux | Une phrase de mage (arcanes, « magus » / « maître des arcanes »), le lien et le niveau (« lvl 23 », « niv. 23 ») |
+| 165 | *Thank* après un buff de chacune des quatre classes | Le merci est de sa classe (« Light bless you! », « Cenarius vous garde, l'ami ! »…), la fin reste neutre et jamais celle de la demande |
+| 166 | Mage : Ctrl+clic *Arcane Intellect* + l'eau, flèche d'envoi | Un seul MP, les deux liens et le niveau, aucune erreur Lua (le repli vers le sac neutre, pour une partie absente du sac de classe, n'est vérifié que par le test sans le jeu : un paladin ne peut pas cocher deux bénédictions) |
+| 167 | Mêmes demandes en Casual puis en Polite | Aucune touche de classe : seul le Role play en a |
+| 168 | *Write to players in* : Deutsch, Role play, demande à un druide | Phrase Polite allemande, pas d'anglais ni de français |
+| 169 | Relire les phrases envoyées (Yann) | Rien ne sonne faux ni ridicule ; noter les phrases à corriger dans l'issue #51 |

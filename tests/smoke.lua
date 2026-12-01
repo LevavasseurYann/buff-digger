@@ -51,8 +51,8 @@ local function strings(t, f) for _,v in pairs(t) do if type(v)=="table" then str
 -- Every ask bag of a tone table (all but hello and bye), class bags too: f(name, list).
 local function eachAsk(m, f)
   for part, list in pairs(m) do
-    if part=="byClass" then for class, b in pairs(list) do for p, l in pairs(b) do f(class.."."..p, l) end end
-    elseif part~="hello" and part~="bye" then f(part, list) end
+    if part=="byClass" then for class, b in pairs(list) do for p, l in pairs(b) do f(class.."."..p, l, p) end end
+    elseif part~="hello" and part~="bye" then f(part, list, part) end
   end
 end
 for _, lang in ipairs(ns.LANGUAGES) do for _, tone in ipairs(ns.TONES) do
@@ -61,9 +61,9 @@ for _, lang in ipairs(ns.LANGUAGES) do for _, tone in ipairs(ns.TONES) do
   assert(m.water and m.food and m.items, where.." water and food (#47)")
   -- Water and food (#47): %s is their link(s), then " (lvl 60)".
   local ITEMS={water=linkOf.water, food=linkOf.food, items=linkOf.water + #ns.AND[lang[1]] + linkOf.food}
-  local function ask(part, list)
+  local function ask(part, list, kind)
     assert(#list>=3, where.."."..part.." needs 3 lines")
-    local links=ITEMS[part] and ITEMS[part] + 3 + #ns.LEVEL[lang[1]] or longest
+    local links=ITEMS[kind] and ITEMS[kind] + 3 + #ns.LEVEL[lang[1]] or longest
     for _,s in ipairs(list) do
       assert(select(2, s:gsub("%%s", ""))==1, s)
       local worst=27 + maxLen(m.hello) + #s - 2 + links + maxLen(m.bye)
@@ -81,6 +81,16 @@ for _, lang in ipairs(ns.LANGUAGES) do for _, tone in ipairs(ns.TONES) do
     end
   end)
   local t = ns.THANKS[lang[1]][tone[1]]; assert(t and #t.thanks >= 3 and #t.bye > 0, where .. " thanks")
+  -- #51: a class's thank-yous (3 or more, no %), and no line twice in a tone, whatever its bag.
+  for class, b in pairs(t.byClass or {}) do
+    assert(#b.thanks>=3, where.." "..class.." thanks"); for _,s in ipairs(b.thanks) do assert(not s:find("%%"), s) end
+  end
+  -- A class bag never repeats a neutral line of the same kind (nor another class's).
+  local seen={}
+  local function once(kind, list) for _,s in ipairs(list) do
+    assert(not seen[kind..s], where.." twice: "..s); seen[kind..s]=true end end
+  eachAsk(m, function(_, list, kind) once(kind, list) end)
+  eachAsk(t, function(_, list, kind) if kind=="thanks" then once(kind, list) end end)
   -- #23: a thank-you never ends like the request did ("" aside), and each side has 2 real endings.
   -- Compared without case, spaces or punctuation: "Safe travels." and "safe travels!" are one ending.
   local function norm(s) return (s:lower():gsub("[%p%s]", "")) end
@@ -1601,13 +1611,31 @@ do
   for i=1,6 do local m=ask("roleplay"); assert(madeFrom(m, {x=ns.MESSAGES.en.roleplay.byClass.PRIEST.new}), "priest: his bag "..m)
     assert(not madeFrom(m, ns.MESSAGES.en.polite), "true Role play") end
   for i=1,6 do assert(madeFrom(ns.message("new","might","en","roleplay","WARRIOR"), {x=ns.MESSAGES.en.roleplay.new}), "no bag: neutral") end
-  for i=1,6 do assert(madeFrom(ns.message("upgrade","might","en","roleplay","PRIEST"), {x=ns.MESSAGES.en.roleplay.upgrade}), "no such part: neutral") end
+  for i=1,6 do assert(madeFrom(ns.message("replace","might","en","roleplay","PRIEST"), {x=ns.MESSAGES.en.roleplay.replace}), "no such part: neutral") end
+  -- #51: each giver class has its voice in Role play, en and fr, requests and thank-yous.
+  local PARTS={PALADIN={"new","replace","upgrade","refresh"}, PRIEST={"new","multi","upgrade","refresh"},
+    DRUID={"new","multi","upgrade","refresh"}, MAGE={"new","upgrade","refresh","water","food","items"}}
+  for _,lang in ipairs({"en","fr"}) do for class, parts in pairs(PARTS) do
+    local own=ns.MESSAGES[lang].roleplay.byClass[class]
+    for _,p in ipairs(parts) do assert(own[p], lang.." "..class.." "..p) end
+    assert(ns.THANKS[lang].roleplay.byClass and ns.THANKS[lang].roleplay.byClass[class].thanks, lang.." "..class.." thanks")
+  end end
+  local fr=ns.MESSAGES.fr.roleplay.byClass
+  for i=1,6 do local m=ns.message("new","wild","fr","roleplay","DRUID"); assert(madeFrom(m, {x=fr.DRUID.new}), "fr druid "..m) end
+  for i=1,6 do local m=ns.message("refresh","wild","fr","roleplay","DRUID"); assert(madeFrom(m, {x=fr.DRUID.refresh}), "fr druid refresh "..m) end
+  for i=1,6 do local m=ns.message("new","water","en","roleplay","MAGE",23)
+    assert(m:find("lvl 23") and m:find("Hspell:5504") and madeFrom(m, {x=ns.MESSAGES.en.roleplay.byClass.MAGE.water}), "mage water "..m) end
+  local function startsWith(s, list) for _,x in ipairs(list) do if s:sub(1,#x)==x then return true end end end
+  for i=1,6 do assert(startsWith(ns.thanks("fr","roleplay","DRUID"), ns.THANKS.fr.roleplay.byClass.DRUID.thanks), "fr druid thanks") end
+  for i=1,6 do assert(startsWith(ns.thanks("fr","roleplay","WARRIOR"), ns.THANKS.fr.roleplay.thanks), "no bag: neutral thanks") end
+  for i=1,6 do assert(startsWith(ns.thanks("en","polite","DRUID"), ns.THANKS.en.polite.thanks), "Polite: no class") end
   ns.setCustom("new","Mine: {spell}"); assert(ask("polite"):find("Mine: |c"), "my phrases first"); ns.setCustom("new","")
   BuffDiggerDB.tone="casual"; BuffDiggerCharDB.asked={}
   -- #23: a request then a thank-you to the same player never end the same way ("Safe travels!" twice).
   local function endsWith(s, e) return e~="" and s:sub(-#e)==e end
   for _,lang in ipairs({"en","fr","de"}) do for _,tone in ipairs(ns.TONES) do for i=1,50 do
-    local m, t = ns.message("new","might",lang,tone[1]), ns.thanks(lang,tone[1])
+    local class=({"PALADIN","PRIEST","DRUID","MAGE","WARRIOR"})[i%5+1]
+    local m, t = ns.message("new","might",lang,tone[1],class), ns.thanks(lang,tone[1],class)
     for _,e in ipairs(ns.MESSAGES[lang][tone[1]].bye) do
       assert(not (endsWith(m,e) and endsWith(t,e)), lang.." same ending twice: "..e)
     end
@@ -1619,6 +1647,11 @@ do
   local b=#sent; ns.thankBuffer("Velen"); local msg=sent[b+1]:match("^WHISPER Velen: (.*)")
   local polite; for _,s in ipairs(ns.THANKS.en.polite.thanks) do polite=polite or msg:sub(1,#s)==s end
   assert(polite, "thank-you in Polite: "..msg)
+  BuffDiggerDB.tone="roleplay"; BuffDiggerCharDB.asked={Velen={at=time(), key="fortitude", channel="WHISPER", target="Velen"}}
+  NOW=NOW+60; myAuras={aura(9701,"Mot de pouvoir : Robustesse",1243,"nameplate90")}; fire("UNIT_AURA","player")
+  b=#sent; ns.thankBuffer("Velen"); msg=sent[b+1]:match("^WHISPER Velen: (.*)")
+  local own; for _,s in ipairs(ns.THANKS.en.roleplay.byClass.PRIEST.thanks) do own=own or msg:sub(1,#s)==s end
+  assert(own, "thank-you to a priest, in Role play: his bag (#51) "..msg); BuffDiggerDB.tone="polite"
   local pw=_G.BuffDiggerPhrases; pw.tabs[1]._OnClick(pw.tabs[1]); pw.edit:SetText(""); pw.copy._OnClick(pw.copy)
   assert(pw.edit:GetText():find("^"..ns.MESSAGES.en.polite.new[1]:gsub("%%s","{spell}"):gsub("%p","%%%0").."\n"), "Start from: Polite")
   ns.setCustom("new", ""); pw.edit:SetText("")
@@ -1663,9 +1696,9 @@ do
   BuffDiggerCharDB.asked={}; ns.request("nameplate95","water"); w=last47("^WHISPER")
   assert(not w:find("Mine:") and madeFrom(w, {x=ns.MESSAGES.en.casual.water}), "water alone: never my phrase "..w)
   ns.setCustom("new","")
-  -- French, each tone, with the level.
+  -- French, each tone, with the level; in Role play, the mage's own water lines (#51).
   for _,tone in ipairs(ns.TONES) do local m=ns.message("new","water","fr",tone[1],"MAGE",23)
-    assert(m:find("niv%. 23") and madeFrom(m, {x=ns.MESSAGES.fr[tone[1]].water}), "fr "..tone[1]..": "..m) end
+    assert(m:find("niv%. 23") and madeFrom(m, {x=tone[1]=="roleplay" and ns.MESSAGES.fr.roleplay.byClass.MAGE.water or ns.MESSAGES.fr[tone[1]].water}), "fr "..tone[1]..": "..m) end
   -- No error anywhere a buff shows: tooltips, menu, /bd spells, Get buffs.
   local tip={}; GameTooltip.AddLine=function(_,t) tip[#tip+1]=t end
   local fb=CreateFrame(); fb.icon=CreateFrame()

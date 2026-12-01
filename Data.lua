@@ -267,26 +267,105 @@ ns.MESSAGES = {
         "Me feriez-vous la grâce d'eau et de pain ? %s",
       },
       byClass = {
-        PALADIN = { new = {
-          "Au nom de la Lumière, m'accorderiez-vous ceci ? %s",
-          "Puis-je recevoir la grâce de la Lumière par vos mains ? (%s)",
-          "La Lumière vous guide, l'ami : me feriez-vous ce don ? (%s)",
-        } },
-        PRIEST = { new = {
-          "Par la Lumière, me feriez-vous ce don ? (%s)",
-          "Prieriez-vous la Lumière pour moi, l'ami ? (%s)",
-          "Un peu de la Lumière pour un voyageur ? (%s)",
-        } },
-        DRUID = { new = {
-          "La nature m'accorderait-elle son don par vos mains ? (%s)",
-          "Gardien des bois, me feriez-vous ce présent ? (%s)",
-          "Un peu de la force des terres sauvages, l'ami ? (%s)",
-        } },
-        MAGE = { new = {
-          "Tisseriez-vous un peu d'arcane pour moi ? (%s)",
-          "Un soupçon d'arcanes pour un voyageur ? (%s)",
-          "Me prêteriez-vous un peu de votre savoir arcanique ? (%s)",
-        } },
+        PALADIN = {
+          new = {
+            "Au nom de la Lumière, m'accorderiez-vous ceci ? %s",
+            "Puis-je recevoir la grâce de la Lumière par vos mains ? (%s)",
+            "La Lumière vous guide, l'ami : me feriez-vous ce don ? (%s)",
+          },
+          replace = {
+            "Par la Lumière, échangeriez-vous ma bénédiction contre celle-ci ? %s",
+            "La Lumière m'accorderait-elle plutôt celle-ci ? %s",
+            "Belle bénédiction, mais celle-ci me servirait mieux au combat : %s",
+          },
+          upgrade = {
+            "La Lumière brille plus fort en vous, l'ami. Me l'accorderiez-vous ? (%s)",
+            "La mienne pâlit à côté de la vôtre : me béniriez-vous, au nom de la Lumière ? (%s)",
+            "Votre bénédiction brille plus que la mienne : la poseriez-vous sur moi ? (%s)",
+          },
+          refresh = {
+            "Ma bénédiction s'étiole : la renouvelleriez-vous au nom de la Lumière ? (%s)",
+            "La Lumière de %s faiblit en moi. Pourriez-vous la raviver ?",
+            "Avant que la Lumière ne me quitte, me béniriez-vous à nouveau ? (%s)",
+          },
+        },
+        -- The priest's own voice: faith and prayer more than the Light alone.
+        PRIEST = {
+          new = {
+            "Par la Lumière, me feriez-vous ce don ? (%s)",
+            "Prieriez-vous la Lumière pour moi, l'ami ? (%s)",
+            "Un peu de la Lumière pour un voyageur ? (%s)",
+          },
+          multi = {
+            "Une prière ou deux pour moi, l'ami ? (%s)",
+            "Par votre foi, m'accorderiez-vous ces bienfaits ? (%s)",
+            "Prieriez-vous pour moi ? (%s)",
+          },
+          upgrade = {
+            "Votre foi est plus forte que la mienne : m'accorderiez-vous ce don ? (%s)",
+            "Ma prière est bien humble à côté de la vôtre : m'accorderiez-vous votre bienfait ? (%s)",
+            "Vos prières portent plus loin que les miennes, l'ami. Me feriez-vous ce don ? (%s)",
+          },
+          refresh = {
+            "Mon bienfait s'efface, l'ami : diriez-vous une prière pour le renouveler ? (%s)",
+            "La grâce de %s me quitte. Pourriez-vous la raviver ?",
+            "Avant que votre prière ne s'efface, la renouvelleriez-vous ? (%s)",
+          },
+        },
+        DRUID = {
+          new = {
+            "La nature m'accorderait-elle son don par vos mains ? (%s)",
+            "Gardien des bois, me feriez-vous ce présent ? (%s)",
+            "Un peu de la force des terres sauvages, l'ami ? (%s)",
+          },
+          multi = {
+            "Les dons des terres sauvages pour la route ? (%s)",
+            "Gardien du bosquet, m'accorderiez-vous ces bienfaits ? (%s)",
+            "La nature me ferait-elle ces dons par vos mains ? (%s)",
+          },
+          upgrade = {
+            "La nature vous répond mieux qu'à moi : m'accorderiez-vous ce don ? (%s)",
+            "Mon bienfait n'est qu'une jeune pousse à côté du vôtre : m'accorderiez-vous le vôtre ? (%s)",
+            "Votre bienfait a des racines plus profondes que le mien, l'ami. Me l'accorderiez-vous ? (%s)",
+          },
+          refresh = {
+            "Mon bienfait se fane, l'ami : le feriez-vous refleurir ? (%s)",
+            "Le don de la nature me quitte. Pourriez-vous raviver %s ?",
+            "Avant que mon bienfait ne tombe comme une feuille morte, me le rendriez-vous ? (%s)",
+          },
+        },
+        MAGE = {
+          new = {
+            "Tisseriez-vous un peu d'arcane pour moi ? (%s)",
+            "Un soupçon d'arcanes pour un voyageur ? (%s)",
+            "Me prêteriez-vous un peu de votre savoir arcanique ? (%s)",
+          },
+          upgrade = {
+            "Votre maîtrise des arcanes dépasse la mienne : tisseriez-vous ce sort sur moi ? (%s)",
+            "Mon sort n'est qu'une faible lueur à côté du vôtre : le lanceriez-vous sur moi ? (%s)",
+            "Votre sort vibre d'un pouvoir plus grand que le mien. Me l'accorderiez-vous ? (%s)",
+          },
+          refresh = {
+            "La trame de %s s'effiloche sur moi. Pourriez-vous la retisser ?",
+            "Mon bienfait arcanique vacille, l'ami : le raviveriez-vous ? (%s)",
+            "Avant que le sort ne se dénoue, le tisseriez-vous à nouveau ? (%s)",
+          },
+          water = {
+            "Un peu d'eau tirée des arcanes, l'ami ? %s",
+            "Une gourde invoquée pour étancher ma soif, maître des arcanes ? %s",
+            "Partageriez-vous un peu de votre eau invoquée ? %s",
+          },
+          food = {
+            "Un peu de pain tiré des arcanes, l'ami ? %s",
+            "Du pain invoqué pour la route, maître des arcanes ? %s",
+            "Partageriez-vous un peu de votre pain invoqué ? %s",
+          },
+          items = {
+            "De l'eau et du pain tirés des arcanes, l'ami ? %s",
+            "Eau et pain invoqués pour la route, maître des arcanes ? %s",
+            "Partageriez-vous un peu d'eau et de pain invoqués ? %s",
+          },
+        },
       },
     },
   },
@@ -388,7 +467,7 @@ ns.MESSAGES = {
       },
     },
     -- Role play: a neutral register that fits any race and class. byClass (optional, any part) gives
-    -- the giver's class a touch of its own; a missing bag falls back on the neutral one (#51 adds more).
+    -- the giver's class a voice of its own (#51); a missing bag falls back on the neutral one.
     roleplay = {
       hello = { "Well met! ", "Hail and well met! ", "Greetings, traveler! ", "Hail, friend! " },
       bye = { "", "", " If thou canst spare the mana.", " Should time allow." },
@@ -434,26 +513,105 @@ ns.MESSAGES = {
         "Could you spare water and food, friend? %s",
       },
       byClass = {
-        PALADIN = { new = {
-          "Might the Light grant me %s through thy hands?",
-          "In the Light's name, would you grant me %s?",
-          "Would you call upon the Light for %s, friend?",
-        } },
-        PRIEST = { new = {
-          "Might the Light grant me thy %s?",
-          "Would you ask the Light for %s on my behalf?",
-          "By the Light, could you spare %s?",
-        } },
-        DRUID = { new = {
-          "Might nature grant me %s through you, friend?",
-          "Could you spare %s, keeper of the wilds?",
-          "Would you share nature's blessing? %s",
-        } },
-        MAGE = { new = {
-          "Could you weave %s upon me, friend?",
-          "Might I borrow a touch of the arcane? %s",
-          "Would you spare a little arcane might? %s",
-        } },
+        PALADIN = {
+          new = {
+            "Might the Light grant me %s through thy hands?",
+            "In the Light's name, would you grant me %s?",
+            "Would you call upon the Light for %s, friend?",
+          },
+          replace = {
+            "By the Light, would you trade my blessing for %s?",
+            "Would the Light grant me %s in place of this blessing?",
+            "A fine blessing, yet %s would serve me better in the fight ahead.",
+          },
+          upgrade = {
+            "The Light burns brighter in you. Would you grant me your %s?",
+            "Mine is a pale %s beside yours. Would you bless me, in the Light's name?",
+            "Your %s shines brighter than mine. Would you lay it upon me?",
+          },
+          refresh = {
+            "My %s fades. Would you renew it in the Light's name?",
+            "The Light of %s wanes upon me. Might you restore it?",
+            "Ere my %s fades, would you bless me anew?",
+          },
+        },
+        -- The priest's own voice: faith and prayer more than the Light alone.
+        PRIEST = {
+          new = {
+            "Might the Light grant me thy %s?",
+            "Would you ask the Light for %s on my behalf?",
+            "By the Light, could you spare %s?",
+          },
+          multi = {
+            "Would you say a prayer or two for me? %s",
+            "Might your prayers grant me %s?",
+            "Would you pray over me for %s?",
+          },
+          upgrade = {
+            "Your faith runs deeper than mine. Would you grant me your %s?",
+            "My %s is but a faint prayer beside yours. Would you grant me yours?",
+            "Your prayers carry further than mine. Might I have your %s?",
+          },
+          refresh = {
+            "My %s wanes. Would you say the prayer anew?",
+            "Ere the grace of %s leaves me, would you renew it?",
+            "Would you renew my %s with a prayer?",
+          },
+        },
+        DRUID = {
+          new = {
+            "Might nature grant me %s through you, friend?",
+            "Could you spare %s, keeper of the wilds?",
+            "Would you share nature's blessing? %s",
+          },
+          multi = {
+            "Would you share the gifts of the wilds with me? %s",
+            "Keeper of the grove, would you grant me %s?",
+            "Could the wilds spare me %s?",
+          },
+          upgrade = {
+            "The wilds answer you better than me. Would you grant me your %s?",
+            "My %s is a sapling beside yours. Would you grant me yours?",
+            "Your %s runs deeper than mine. Might I have it?",
+          },
+          refresh = {
+            "My %s withers. Would you make it bloom anew?",
+            "Nature's gift fades from me. Would you renew %s?",
+            "Ere my %s falls like autumn leaves, could you renew it?",
+          },
+        },
+        MAGE = {
+          new = {
+            "Could you weave %s upon me, friend?",
+            "Might I borrow a touch of the arcane? %s",
+            "Would you spare a little arcane might? %s",
+          },
+          upgrade = {
+            "Your arcane mastery runs deeper than mine. Would you weave your %s upon me?",
+            "Mine is a faint %s beside yours, magus. Would you cast yours upon me?",
+            "Your %s hums with more power than mine. Might I have it?",
+          },
+          refresh = {
+            "The weave of %s frays upon me. Would you mend it?",
+            "My %s flickers out. Would you rekindle it?",
+            "Ere my %s unravels, could you weave it anew?",
+          },
+          water = {
+            "Might you conjure a little water from the arcane? %s",
+            "A conjured flask to slake my thirst, magus? %s",
+            "Would you spare some of your conjured water? %s",
+          },
+          food = {
+            "Might you conjure a loaf from the arcane? %s",
+            "Some conjured bread for the road, magus? %s",
+            "Would you spare some of your conjured bread? %s",
+          },
+          items = {
+            "Might you conjure water and bread from the arcane? %s",
+            "Conjured water and bread for the road, magus? %s",
+            "Would you spare some conjured water and bread? %s",
+          },
+        },
       },
     },
   },
@@ -1046,6 +1204,17 @@ ns.THANKS = {
     roleplay = {
       thanks = { "Mille mercis, l'ami !", "Toute ma gratitude !", "Je vous suis redevable !", "Merci, noble ami !" },
       bye = { "", " Que la route vous soit douce.", " Puissent nos chemins se recroiser.", " Bonne route, voyageur." },
+      -- The giver's class (#51): the thank-you only, the ending stays neutral.
+      byClass = {
+        PALADIN = { thanks = { "La Lumière vous garde, l'ami !", "Merci, champion de la Lumière !",
+          "La Lumière vous bénisse, et merci !" } },
+        PRIEST = { thanks = { "Soyez béni, l'ami !", "Merci, et mes prières vous accompagnent !",
+          "Votre foi vous honore. Merci !" } },
+        DRUID = { thanks = { "Cenarius vous garde, l'ami !", "Merci, gardien des bois !",
+          "La nature vous le rendra. Merci !" } },
+        MAGE = { thanks = { "Merci, maître des arcanes !", "Joliment tissé, merci !",
+          "Les arcanes vous servent bien. Merci !" } },
+      },
     },
   },
   en = {
@@ -1060,6 +1229,17 @@ ns.THANKS = {
     roleplay = {
       thanks = { "My thanks, friend!", "You have my gratitude!", "I am in thy debt!", "Thank you kindly!" },
       bye = { "", " Safe roads, friend.", " May your path be ever clear.", " Until our paths cross again." },
+      -- The giver's class (#51): the thank-you only, the ending stays neutral.
+      byClass = {
+        PALADIN = { thanks = { "Light bless you!", "My thanks, champion of the Light!",
+          "The Light shines through you. My thanks!" } },
+        PRIEST = { thanks = { "Bless you for this!", "My thanks, and my prayers go with you!",
+          "Your faith does you credit. My thanks!" } },
+        DRUID = { thanks = { "Cenarius keep you!", "My thanks, keeper of the wilds!",
+          "Nature will repay you. My thanks!" } },
+        MAGE = { thanks = { "My thanks, magus!", "Well woven, and my thanks!",
+          "The arcane serves you well. My thanks!" } },
+      },
     },
   },
   de = {
@@ -1226,12 +1406,19 @@ local function toned(T, lang, tone)
   return l[tone] or l.casual
 end
 
+-- One part of a tone's bags: the giver's class bag (Role play, #51) when it has that part, else the
+-- neutral one.
+local function part(t, class, name)
+  local own = t.byClass and t.byClass[class]
+  return own and own[name] or t[name]
+end
+
 -- lang: a key of ns.MESSAGES, tone: a key of ns.TONES; anything else (an old or unknown setting)
--- writes English, in Casual.
-function ns.thanks(lang, tone)
+-- writes English, in Casual. class: the giver's, for a touch of it in Role play (#51).
+function ns.thanks(lang, tone, class)
   if custom("thanks") then return pick(custom("thanks")) end
   local t = toned(ns.THANKS, lang, tone)
-  return pick(t.thanks) .. pick(t.bye)
+  return pick(part(t, class, "thanks")) .. pick(t.bye)
 end
 
 -- keys: one buff key, or a list of them (#39): "[A] and [B]", "[A], [B] and [C]", in our `multi`
@@ -1255,9 +1442,8 @@ function ns.message(kind, keys, lang, tone, class, level)
   local m = toned(ns.MESSAGES, lang, tone)
   local itemLine = ""
   if #items > 0 then
-    local part = #items > 1 and "items" or items[1]
     local what = joined(items, lang) .. (level and " (" .. ns.LEVEL[lang]:format(level) .. ")" or "")
-    itemLine = pick(m[part]):format(what)
+    itemLine = pick(part(m, class, #items > 1 and "items" or items[1])):format(what)
   end
   if #buffs == 0 then return pick(m.hello) .. itemLine .. pick(m.bye) end
   if itemLine ~= "" then itemLine = " " .. itemLine end
@@ -1266,9 +1452,7 @@ function ns.message(kind, keys, lang, tone, class, level)
   if list then -- a function replacement: a % in the link or the line can't break anything
     return (pick(list):gsub("{spell}", function() return spells end)) .. itemLine
   end
-  local part = #buffs > 1 and "multi" or kind
-  local own = m.byClass and m.byClass[class] -- the giver's class, in Role play
-  local line = pick(own and own[part] or m[part])
+  local line = pick(part(m, class, #buffs > 1 and "multi" or kind))
   return pick(m.hello) .. line:format(spells) .. itemLine .. pick(m.bye)
 end
 
