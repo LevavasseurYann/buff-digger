@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Don't miss a request.** When another Buff Digger user asks you for a buff, the chat now says who and for what: "Arthas asks you for [Power Word: Fortitude]. Ctrl + right-click the minimap button or /bd requests." Handy when your minimap button is tucked away, or when the chime sounded like a party invite. One line per request, never twice from the same player within 10 seconds, and none while your Requests window is open. Turn it off in Settings > *Requests & Thanks* > *Chat line when a request arrives*.
+
 ## 1.4.0
 
 - **Fix:** no more buff icons on enemy players' nameplates. A player you can attack (red nameplate) is never offered, whatever their faction, and loses the icons as soon as they turn hostile; a nameplate the game hands to someone else drops our icons at once.

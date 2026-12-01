@@ -1833,3 +1833,21 @@ do
   units.player={"Yann","WARRIOR",23}; IsPlayerSpell=function() return false end; time=os.time
 end
 print("ITEMS OK")
+do
+  -- #50: the minimap button can be hidden and the sound sounds like a party invite: a chat line names
+  -- who asks for what and how to open Requests. Once per request (SENDER_GAP), not with Requests open.
+  local T=os.time(); time=function() return T end
+  units.player={"Yann","PRIEST",40}; IsPlayerSpell=function(id) return id==1243 end
+  local lines, realPrint = {}, print; print=function(...) lines[#lines+1]=table.concat({...}," ") end
+  local function ask(who) fire("CHAT_MSG_ADDON","BuffDigger","REQ:fortitude:new","WHISPER",who.."-Realm") end
+  BuffDiggerDB.acceptRequests=true; BuffDiggerDB.requests=false; ns.applyWindows()
+  ask("Khadgar")
+  assert(#lines==1 and lines[1]:find("Khadgar") and lines[1]:find("spell:1243") and lines[1]:find("/bd requests"), "one line: "..tostring(lines[1]))
+  ask("Khadgar"); assert(#lines==1, "same sender within SENDER_GAP: no second line")
+  T=T+60; BuffDiggerDB.requestChat=false; ask("Khadgar"); assert(#lines==1, "setting off: no line")
+  BuffDiggerDB.requestChat=true; BuffDiggerDB.requests=true; ns.applyWindows()
+  T=T+60; ask("Khadgar"); assert(#lines==1, "Requests open: no line")
+  BuffDiggerDB.requests=false; ns.applyWindows()
+  print=realPrint; time=os.time; units.player={"Yann","WARRIOR",23}; IsPlayerSpell=function() return false end
+end
+print("NOTIFY OK")

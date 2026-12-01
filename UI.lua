@@ -236,6 +236,8 @@ local TABS = {
       tip = "Other Buff Digger users can ask you for a buff without a whisper: their requests go to the Requests window (Ctrl + right-click the minimap button). Off: you don't get them." },
     { key = "requestSound", label = "Sound when a request arrives",
       tip = "Plays a sound when another Buff Digger user asks you for a buff." },
+    { key = "requestChat", label = "Chat line when a request arrives",
+      tip = "Writes in the chat who asks you for what, and how to open the Requests window. Not while it is open." },
     { key = "requestMarkers", label = "Marker above players who request a buff",
       tip = "Shows a big pulsing icon above the nameplate of a player asking you for a buff." },
   } },

@@ -294,3 +294,19 @@ Le merci ne part que d'un clic ou d'une touche : buff demandé, ou cadeau d'un j
 | 129 | Clic sur l'icône d'eau | Le **rang 3** est invoqué (bouton par ID de sort, pas un rang plus haut) ; l'icône quitte la ligne ; clic sur le nom = cible, puis échange ouvert à la main |
 | 130 | Le demandeur à jour, mage déjà connu comme Buff Digger, première demande d'eau | MP **et** Requests une fois ; la demande suivante : Requests seule, pas de MP |
 | 131 | Le mage avec une version d'avant #47 | Le demandeur envoie toujours le MP pour l'eau ; une demande de buffs seuls reste silencieuse |
+
+## Notification des demandes reçues (#50)
+
+**À deux Buff Digger** (un ami ou deux comptes), hors instance ; A demande, B (un prêtre) reçoit :
+
+| # | Test | Ce qu'on doit voir |
+|---|---|---|
+| 150 | Fenêtre Requests de B fermée ; A clique sur Robustesse au-dessus de B | Chez B : le son, puis une ligne dans le chat « [Buff Digger] A asks you for [Power Word: Fortitude]. Ctrl + right-click… /bd requests » ; le lien du sort s'ouvre au clic ; rien ne s'ouvre tout seul |
+| 151 | A redemande dans les 10 s, puis après 10 s | Dans les 10 s : ni son ni ligne ; après : une nouvelle ligne |
+| 152 | Fenêtre Requests de B ouverte ; A demande | Le son et la ligne dans Requests, **pas** de ligne dans le chat |
+| 153 | B en combat (fenêtre fermée) ; A demande | La ligne arrive dans le chat, aucune erreur Lua, rien d'autre à l'écran |
+| 154 | B décoche *Chat line when a request arrives* (*Requests & Thanks*) ; A demande | Le son seul, pas de ligne ; la case garde sa valeur après `/reload` |
+| 155 | Bouton de la minicarte de B caché (minicarte masquée, ou addon de rangement des boutons) ; A demande | La ligne du chat suffit à savoir qu'une demande attend ; `/bd requests` ouvre la fenêtre. Noter si le chiffre reste visible quelque part (compartiment d'addons, rangement) |
+| 156 | Le son à côté d'une vraie invitation de groupe | Noter si on les confond encore une fois la ligne présente (sinon : un son distinct, à rouvrir dans #50) |
+| 157 | A demande Robustesse + Esprit divin (Ctrl+clic) | Une seule ligne, pour le premier buff ; les deux icônes dans Requests |
+| 158 | En ville, trois joueurs Buff Digger demandent en quelques secondes | Une ligne par joueur, pas plus ; noter si c'est trop |

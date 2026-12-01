@@ -56,6 +56,7 @@ ns.DEFAULTS = {
   acceptRequests = true, -- show silent requests from other Buff Digger users (#10)
   requests = false,  -- "Requests" window (#13)
   requestSound = true, -- a sound when a request arrives (#13)
+  requestChat = true, -- a chat line when a request arrives, Requests closed (#50)
   targetOnAsk = false, -- Get buffs: asking for a buff also targets the player (#14)
   requestMarkers = true, -- big pulsing icon above the nameplate of a Buff Digger user asking me (#15)
   gameMenu = true, -- buff request lines in the game's right-click menu on a player (#17)

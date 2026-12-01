@@ -212,6 +212,13 @@ local function onRequest(full, key, kind)
   -- Its own sound, not a whisper's (a party invite's chime); off in the settings.
   local sound = SOUNDKIT and (SOUNDKIT.IG_PLAYER_INVITE or SOUNDKIT.TELL_MESSAGE)
   if BuffDiggerDB.requestSound and sound then PlaySound(sound) end
+  -- A chat line too (#50): the minimap button may be hidden, the sound mistaken for a real invite.
+  -- Once per sender per SENDER_GAP (above); not while Requests is open, where the line shows anyway.
+  local w = ns.requestsWindow
+  if BuffDiggerDB.requestChat and not (w and w:IsShown()) then
+    ns.say(L["%s asks you for %s. Ctrl + right-click the minimap button or /bd requests."]
+      :format(name, C_Spell.GetSpellLink(buff.id) or buff.name or key))
+  end
   ns.refreshIncoming()
 end
 
