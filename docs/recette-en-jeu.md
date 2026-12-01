@@ -305,7 +305,7 @@ Le merci ne part que d'un clic ou d'une touche : buff demandé, ou cadeau d'un j
 | 163 | Ctrl+clic deux buffs d'un prêtre (Fort + Esprit), puis d'un druide (Marque + Épines) | Un seul MP, une phrase de sa classe, les deux liens |
 | 164 | Mage : eau, nourriture, puis les deux | Une phrase de mage (arcanes, « magus » / « maître des arcanes »), le lien et le niveau (« lvl 23 », « niv. 23 ») |
 | 165 | *Thank* après un buff de chacune des quatre classes | Le merci est de sa classe (« Light bless you! », « Cenarius vous garde, l'ami ! »…), la fin reste neutre et jamais celle de la demande |
-| 166 | Paladin : Ctrl+clic deux bénédictions (*multi*, partie absente de son sac) | Une seule demande, phrase RP neutre (pas de Lumière), les deux liens, aucune erreur Lua |
+| 166 | Mage : Ctrl+clic *Arcane Intellect* + l'eau, flèche d'envoi | Un seul MP, les deux liens et le niveau, aucune erreur Lua (le repli vers le sac neutre, pour une partie absente du sac de classe, n'est vérifié que par le test sans le jeu : un paladin ne peut pas cocher deux bénédictions) |
 | 167 | Mêmes demandes en Casual puis en Polite | Aucune touche de classe : seul le Role play en a |
 | 168 | *Write to players in* : Deutsch, Role play, demande à un druide | Phrase Polite allemande, pas d'anglais ni de français |
 | 169 | Relire les phrases envoyées (Yann) | Rien ne sonne faux ni ridicule ; noter les phrases à corriger dans l'issue #51 |
