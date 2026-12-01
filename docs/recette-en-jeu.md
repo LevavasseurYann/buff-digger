@@ -300,12 +300,12 @@ Le merci ne part que d'un clic ou d'une touche : buff demandé, ou cadeau d'un j
 | # | Test | Ce qu'on doit voir |
 |---|---|---|
 | 160 | Demander un nouveau buff à un paladin, un prêtre, un druide, un mage | Une phrase de sa classe : la Lumière (paladin), la foi ou la prière (prêtre), la nature ou les bois (druide), les arcanes (mage) ; lien du sort cliquable |
-| 161 | Rang supérieur (*upgrade*) puis rafraîchissement (*refresh*) chez ces quatre classes | Une phrase de sa classe aussi (plus la phrase RP neutre de la 102) |
+| 161 | Rang supérieur (*upgrade*) puis rafraîchissement (*refresh*) chez ces quatre classes | Une phrase de sa classe aussi : la 102 attendait encore la phrase RP neutre pour ces deux cas |
 | 162 | Paladin : remplacer sa bénédiction (*replace*) | Une phrase de paladin (la Lumière, la bénédiction) |
 | 163 | Ctrl+clic deux buffs d'un prêtre (Fort + Esprit), puis d'un druide (Marque + Épines) | Un seul MP, une phrase de sa classe, les deux liens |
 | 164 | Mage : eau, nourriture, puis les deux | Une phrase de mage (arcanes, « magus » / « maître des arcanes »), le lien et le niveau (« lvl 23 », « niv. 23 ») |
-| 165 | *Thank* après un buff de chacune des quatre classes | Le merci est de sa classe (« Light bless you, friend! », « Qu'Élune veille sur vous, l'ami ! »…), la fin reste neutre et jamais celle de la demande |
-| 166 | Demande puis merci à un guerrier, un démoniste ou un chaman (cadeau) | Phrases RP neutres, aucune erreur Lua |
+| 165 | *Thank* après un buff de chacune des quatre classes | Le merci est de sa classe (« Light bless you! », « Cenarius vous garde, l'ami ! »…), la fin reste neutre et jamais celle de la demande |
+| 166 | Paladin : Ctrl+clic deux bénédictions (*multi*, partie absente de son sac) | Une seule demande, phrase RP neutre (pas de Lumière), les deux liens, aucune erreur Lua |
 | 167 | Mêmes demandes en Casual puis en Polite | Aucune touche de classe : seul le Role play en a |
 | 168 | *Write to players in* : Deutsch, Role play, demande à un druide | Phrase Polite allemande, pas d'anglais ni de français |
 | 169 | Relire les phrases envoyées (Yann) | Rien ne sonne faux ni ridicule ; noter les phrases à corriger dans l'issue #51 |

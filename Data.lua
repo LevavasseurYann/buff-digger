@@ -297,14 +297,14 @@ ns.MESSAGES = {
             "Un peu de la Lumière pour un voyageur ? (%s)",
           },
           multi = {
-            "Une prière ou deux pour un voyageur ? (%s)",
-            "Par la Lumière, m'accorderiez-vous ces bienfaits ? (%s)",
-            "Vos prières pour un voyageur, l'ami ? (%s)",
+            "Une prière ou deux pour moi, l'ami ? (%s)",
+            "Par votre foi, m'accorderiez-vous ces bienfaits ? (%s)",
+            "Prieriez-vous pour moi ? (%s)",
           },
           upgrade = {
             "Votre foi est plus forte que la mienne : m'accorderiez-vous ce don ? (%s)",
-            "Le mien n'est qu'une humble prière à côté du vôtre : le renouvelleriez-vous ? (%s)",
-            "La Lumière vous écoute mieux que moi, l'ami. Me feriez-vous ce don ? (%s)",
+            "Ma prière est bien humble à côté de la vôtre : m'accorderiez-vous votre bienfait ? (%s)",
+            "Vos prières portent plus loin que les miennes, l'ami. Me feriez-vous ce don ? (%s)",
           },
           refresh = {
             "Mon bienfait s'efface, l'ami : diriez-vous une prière pour le renouveler ? (%s)",
@@ -319,19 +319,19 @@ ns.MESSAGES = {
             "Un peu de la force des terres sauvages, l'ami ? (%s)",
           },
           multi = {
-            "Les dons des terres sauvages pour un voyageur ? (%s)",
+            "Les dons des terres sauvages pour la route ? (%s)",
             "Gardien du bosquet, m'accorderiez-vous ces bienfaits ? (%s)",
             "La nature me ferait-elle ces dons par vos mains ? (%s)",
           },
           upgrade = {
             "La nature vous répond mieux qu'à moi : m'accorderiez-vous ce don ? (%s)",
-            "Le mien n'est qu'une jeune pousse à côté du vôtre : le renouvelleriez-vous ? (%s)",
+            "Mon bienfait n'est qu'une jeune pousse à côté du vôtre : m'accorderiez-vous le vôtre ? (%s)",
             "Votre bienfait a des racines plus profondes que le mien, l'ami. Me l'accorderiez-vous ? (%s)",
           },
           refresh = {
             "Mon bienfait se fane, l'ami : le feriez-vous refleurir ? (%s)",
             "Le don de la nature me quitte. Pourriez-vous raviver %s ?",
-            "Avant que %s ne tombe comme feuille d'automne, le renouvelleriez-vous ?",
+            "Avant que mon bienfait ne tombe comme une feuille morte, me le rendriez-vous ? (%s)",
           },
         },
         MAGE = {
@@ -342,7 +342,7 @@ ns.MESSAGES = {
           },
           upgrade = {
             "Votre maîtrise des arcanes dépasse la mienne : tisseriez-vous ce sort sur moi ? (%s)",
-            "Le mien n'est qu'une faible lueur arcanique à côté du vôtre : le relanceriez-vous ? (%s)",
+            "Mon sort n'est qu'une faible lueur à côté du vôtre : le lanceriez-vous sur moi ? (%s)",
             "Votre sort vibre d'un pouvoir plus grand que le mien. Me l'accorderiez-vous ? (%s)",
           },
           refresh = {
@@ -352,17 +352,17 @@ ns.MESSAGES = {
           },
           water = {
             "Un peu d'eau tirée des arcanes, l'ami ? %s",
-            "Une gourde invoquée pour un voyageur assoiffé, maître des arcanes ? %s",
+            "Une gourde invoquée pour étancher ma soif, maître des arcanes ? %s",
             "Partageriez-vous un peu de votre eau invoquée ? %s",
           },
           food = {
             "Un peu de pain tiré des arcanes, l'ami ? %s",
-            "Du pain invoqué pour un voyageur affamé, maître des arcanes ? %s",
+            "Du pain invoqué pour la route, maître des arcanes ? %s",
             "Partageriez-vous un peu de votre pain invoqué ? %s",
           },
           items = {
             "De l'eau et du pain tirés des arcanes, l'ami ? %s",
-            "Eau et pain invoqués pour un voyageur, maître des arcanes ? %s",
+            "Eau et pain invoqués pour la route, maître des arcanes ? %s",
             "Partageriez-vous un peu d'eau et de pain invoqués ? %s",
           },
         },
@@ -525,12 +525,12 @@ ns.MESSAGES = {
             "A fine blessing, yet %s would serve me better in the fight ahead.",
           },
           upgrade = {
-            "The Light burns brighter in you, friend. Would you grant me your %s?",
+            "The Light burns brighter in you. Would you grant me your %s?",
             "Mine is a pale %s beside yours. Would you bless me, in the Light's name?",
             "Your %s shines brighter than mine. Would you lay it upon me?",
           },
           refresh = {
-            "My %s fades, friend. Would you renew it in the Light's name?",
+            "My %s fades. Would you renew it in the Light's name?",
             "The Light of %s wanes upon me. Might you restore it?",
             "Ere my %s fades, would you bless me anew?",
           },
@@ -544,18 +544,18 @@ ns.MESSAGES = {
           },
           multi = {
             "Would you say a prayer or two for me? %s",
-            "By the Light, might I ask %s of you?",
-            "Would you pray over a weary traveler for %s?",
+            "Might your prayers grant me %s?",
+            "Would you pray over me for %s?",
           },
           upgrade = {
             "Your faith runs deeper than mine. Would you grant me your %s?",
-            "My %s is but a faint prayer beside yours. Would you renew it?",
-            "The Light hears you better than me, friend. Might I have your %s?",
+            "My %s is but a faint prayer beside yours. Would you grant me yours?",
+            "Your prayers carry further than mine. Might I have your %s?",
           },
           refresh = {
-            "My %s wanes, friend. Would you say the prayer anew?",
+            "My %s wanes. Would you say the prayer anew?",
             "Ere the grace of %s leaves me, would you renew it?",
-            "Would you renew my %s with a prayer, friend?",
+            "Would you renew my %s with a prayer?",
           },
         },
         DRUID = {
@@ -567,15 +567,15 @@ ns.MESSAGES = {
           multi = {
             "Would you share the gifts of the wilds with me? %s",
             "Keeper of the grove, would you grant me %s?",
-            "Could the wilds spare me %s, friend?",
+            "Could the wilds spare me %s?",
           },
           upgrade = {
             "The wilds answer you better than me. Would you grant me your %s?",
-            "My %s is a sapling beside yours. Would you renew it?",
-            "Your %s runs deeper than mine, friend. Might I have it?",
+            "My %s is a sapling beside yours. Would you grant me yours?",
+            "Your %s runs deeper than mine. Might I have it?",
           },
           refresh = {
-            "My %s withers, friend. Would you make it bloom anew?",
+            "My %s withers. Would you make it bloom anew?",
             "Nature's gift fades from me. Would you renew %s?",
             "Ere my %s falls like autumn leaves, could you renew it?",
           },
@@ -587,28 +587,28 @@ ns.MESSAGES = {
             "Would you spare a little arcane might? %s",
           },
           upgrade = {
-            "Your arcane runs deeper than mine. Would you weave your %s upon me?",
-            "Mine is a faint %s beside yours, magus. Would you cast it anew?",
+            "Your arcane mastery runs deeper than mine. Would you weave your %s upon me?",
+            "Mine is a faint %s beside yours, magus. Would you cast yours upon me?",
             "Your %s hums with more power than mine. Might I have it?",
           },
           refresh = {
             "The weave of %s frays upon me. Would you mend it?",
-            "My %s flickers out, friend. Would you rekindle it?",
+            "My %s flickers out. Would you rekindle it?",
             "Ere my %s unravels, could you weave it anew?",
           },
           water = {
             "Might you conjure a little water from the arcane? %s",
-            "A conjured flask for a thirsty traveler, magus? %s",
+            "A conjured flask to slake my thirst, magus? %s",
             "Would you spare some of your conjured water? %s",
           },
           food = {
             "Might you conjure a loaf from the arcane? %s",
-            "Conjured bread for a hungry traveler, magus? %s",
+            "Some conjured bread for the road, magus? %s",
             "Would you spare some of your conjured bread? %s",
           },
           items = {
             "Might you conjure water and bread from the arcane? %s",
-            "Conjured water and bread for a weary traveler, magus? %s",
+            "Conjured water and bread for the road, magus? %s",
             "Would you spare some conjured water and bread? %s",
           },
         },
@@ -1206,11 +1206,11 @@ ns.THANKS = {
       bye = { "", " Que la route vous soit douce.", " Puissent nos chemins se recroiser.", " Bonne route, voyageur." },
       -- The giver's class (#51): the thank-you only, the ending stays neutral.
       byClass = {
-        PALADIN = { thanks = { "Que la Lumière vous garde, l'ami !", "Merci, champion de la Lumière !",
+        PALADIN = { thanks = { "La Lumière vous garde, l'ami !", "Merci, champion de la Lumière !",
           "La Lumière vous bénisse, et merci !" } },
         PRIEST = { thanks = { "Soyez béni, l'ami !", "Merci, et mes prières vous accompagnent !",
-          "Votre foi nous honore. Merci !" } },
-        DRUID = { thanks = { "Qu'Élune veille sur vous, l'ami !", "Merci, gardien des bois !",
+          "Votre foi vous honore. Merci !" } },
+        DRUID = { thanks = { "Cenarius vous garde, l'ami !", "Merci, gardien des bois !",
           "La nature vous le rendra. Merci !" } },
         MAGE = { thanks = { "Merci, maître des arcanes !", "Joliment tissé, merci !",
           "Les arcanes vous servent bien. Merci !" } },
@@ -1231,11 +1231,11 @@ ns.THANKS = {
       bye = { "", " Safe roads, friend.", " May your path be ever clear.", " Until our paths cross again." },
       -- The giver's class (#51): the thank-you only, the ending stays neutral.
       byClass = {
-        PALADIN = { thanks = { "Light bless you, friend!", "My thanks, champion of the Light!",
+        PALADIN = { thanks = { "Light bless you!", "My thanks, champion of the Light!",
           "The Light shines through you. My thanks!" } },
-        PRIEST = { thanks = { "Bless you, friend!", "My thanks, and my prayers go with you!",
-          "Your faith honors us both. My thanks!" } },
-        DRUID = { thanks = { "Elune watch over you, friend!", "My thanks, keeper of the wilds!",
+        PRIEST = { thanks = { "Bless you for this!", "My thanks, and my prayers go with you!",
+          "Your faith does you credit. My thanks!" } },
+        DRUID = { thanks = { "Cenarius keep you!", "My thanks, keeper of the wilds!",
           "Nature will repay you. My thanks!" } },
         MAGE = { thanks = { "My thanks, magus!", "Well woven, and my thanks!",
           "The arcane serves you well. My thanks!" } },
