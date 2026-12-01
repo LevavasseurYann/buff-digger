@@ -305,9 +305,10 @@ Get buffs ouverte, avec au moins une ligne ambrée (demande envoyée) et une lig
 | 141 | Entrer en combat | Get buffs reste à l'écran, telle quelle ; Give buffs et Requests se cachent ; aucune erreur « Interface action failed because of an AddOn » ni ADDON_ACTION_BLOCKED |
 | 142 | En combat : clic gauche, Maj+clic, Ctrl+clic, clic droit sur une icône | Icônes grises ; rien ne part (ni MP ni /s), aucune cible, aucun menu, aucune erreur |
 | 143 | En combat : clic gauche sur un nom (ligne non dorée) | Le joueur est ciblé par son nom (`/target Prénom`) ; s'il est parti, rien ou un homonyme (noter) |
-| 144 | En combat : *Thank* sur la ligne dorée, puis Maj+*Thank* sur une autre | MP (ou /s) + `/merci` partent ; la ligne perd sa bande dorée tout de suite ; aucune erreur |
+| 144 | En combat : *Thank* sur la ligne dorée, puis Maj+*Thank* sur une autre | MP (ou /s) + `/merci` partent ; la ligne perd sa bande dorée tout de suite ; aucune erreur  ; le clic sur son nom ne cible plus personne jusqu'à la fin du combat (voulu) |
 | 145 | En combat : la croix d'une ligne ambrée | Rien n'est envoyé, la bande disparaît |
 | 146 | En combat : molette, flèches, [-] du groupe, flèche de tri, poignée de taille, glisser la fenêtre, croix de fermeture de la fenêtre | Rien ne bouge, la fenêtre ne se ferme pas, aucune erreur ; le cadenas marche toujours |
+| 146b | Commencer à glisser (ou tirer la poignée de) Get buffs, prendre l'aggro, relâcher en combat ; puis la touche *Get buffs* ou `/bd get` en combat | La fenêtre s'arrête là où elle est, aucune erreur ; la touche dit « Can't change that in combat. » et la fenêtre reste |
 | 147 | Un joueur entre ou sort de vue en combat ; un buff demandé arrive en combat | La liste ne change pas ; à la sortie du combat : nouvelles lignes, tri, icônes en couleur, la ligne du buff arrivé devient dorée |
 | 148 | Sortir du combat, cliquer une icône | La demande part normalement, au bon joueur |
 | 149 | Style *Minimal* en combat ; touche *Thank the last player who buffed me* en combat | Le fondu marche ; la touche remercie, la ligne dorée reste dorée jusqu'à la fin du combat (seul le bouton l'éteint), aucune erreur |

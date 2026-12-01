@@ -6,7 +6,7 @@
 --     class preferences; one icon per buff, a click on it casts it on them (secure, out of combat).
 -- The three share one line: buff icons, then the name (click = target them); see makeWindow.
 --   * Requests (#10, #13): what other Buff Digger users asked me for; filled by Comm.lua.
--- All three hide in combat and come back after it.
+-- Give buffs and Requests hide in combat; Get buffs stays, frozen (#46). All refresh after it.
 
 local _, ns = ...
 local BUFFS, rankAt, L = ns.BUFFS, ns.rankAt, ns.L
@@ -1073,7 +1073,7 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
       if cast then return end
       -- A gold line (#24) does nothing on its own: only its tick + "Thank" (row.thankButton) thanks,
       -- a click next to the cross must not whisper anyone.
-      if mouse == "RightButton" and not gone() then ns.openMenu(self, self.unit) end
+      if mouse == "RightButton" and not InCombatLockdown() and not gone() then ns.openMenu(self, self.unit) end
     end)
     -- Get buffs (#24): a cross ends the wait (amber) or skips the thank-you (gold), sending nothing.
     -- A plain button on the secure row, like the fold: nothing secure to set.
@@ -1118,7 +1118,7 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
       row.thankButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       row.thankButton:SetScript("OnClick", function(_, mouse)
         if mouse == "RightButton" then -- the player's menu, as anywhere else on the line
-          if not gone() then ns.openMenu(row, row.unit) end
+          if not (InCombatLockdown() or gone()) then ns.openMenu(row, row.unit) end
           return
         end
         ns.thankBuffer(row.entry.who, IsShiftKeyDown() or IsControlKeyDown())
@@ -1707,6 +1707,8 @@ function ns.applyWindows()
 end
 
 function ns.toggleWindow()
+  -- Get buffs can't close in combat (#46): leave the setting alone rather than lie about it.
+  if InCombatLockdown() then ns.notice(L["Can't change that in combat."]) return end
   BuffDiggerDB.nearby = not BuffDiggerDB.nearby
   ns.applyWindows()
 end
@@ -1728,6 +1730,7 @@ function ns.onCombat(inCombat)
   if not nearby then return end
   nearby.CloseButton:SetEnabled(not inCombat)
   if inCombat then
+    nearby:StopMovingOrSizing() -- a drag or resize begun before the pull: its mouse-up may come in combat
     for _, row in ipairs(nearby.rows) do
       for _, b in ipairs(row.buffs) do ns.aimTarget(b, nil); b.icon:SetDesaturated(true) end
     end

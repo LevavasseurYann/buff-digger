@@ -1010,7 +1010,10 @@ BuffDiggerDB.targetOnAsk=true; BuffDiggerDB.nearby=true; ns.refreshWindow()
 local icon; for _,row in ipairs(gw2.rows) do if row._shown and row.buffs[1]._shown then icon=row.buffs[1] break end end
 assert(icon and icon:GetAttribute("*type1")=="macro")
 icon.icon.SetDesaturated=function(t,v) rawset(t,"_grey",v) end
+gw2.CloseButton.SetEnabled=function(s,v) rawset(s,"_enabled",v) end; gw2.StopMovingOrSizing=function(s) rawset(s,"stopped",true) end
 InCombatLockdown=function() return true end; fire("PLAYER_REGEN_DISABLED")
+assert(gw2.CloseButton._enabled==false and gw2.stopped, "combat: can't close, a drag begun before stops")
+ns.toggleWindow(); assert(BuffDiggerDB.nearby==true, "combat: the key leaves the setting alone")
 assert(gw2._shown and not _G.BuffDiggerGive._shown, "combat: Get buffs stays, Give buffs hides")
 assert(icon:GetAttribute("*type1")==nil and icon.icon._grey==true, "combat: icons disarmed and grey")
 local SECURE={"SetAttribute","Show","Hide","SetShown","SetPoint","EnableMouse","SetSize","StartMoving"}
@@ -1024,7 +1027,8 @@ assert(#sent==b+2 and sent[b+2]=="EMOTE THANK Shandris", "combat: Thank thanks")
 assert(r.state==nil and not r.thankButton._shown and not r.band._shown and not r.close._shown, "combat: the line loses its gold")
 for _,f in ipairs(trapped) do for _,m in ipairs(SECURE) do rawset(f,m,nil) end end
 InCombatLockdown=function() return false end; fire("PLAYER_REGEN_ENABLED")
-assert(icon:GetAttribute("*type1")=="macro" and icon.icon._grey==false, "after combat: icons armed again")
+assert(icon:GetAttribute("*type1")=="macro" and icon.icon._grey==false and gw2.CloseButton._enabled==true, "after combat: icons armed again")
+gw2.StopMovingOrSizing=nil
 icon.icon.SetDesaturated=nil; BuffDiggerDB.targetOnAsk=false; BuffDiggerDB.nearby=false
 ns.dismissThank(); ns.bestBuff=realBest2; BuffDiggerDB.nearbyUseful=false
 print("=== custom phrases (#20)")
