@@ -988,8 +988,8 @@ units.nameplate44={"Mathrengyl","DRUID",40}; fire("NAME_PLATE_UNIT_ADDED","namep
 ns.request("nameplate44", "wild"); ns.refreshWindow(); assert(lineOf("Mathrengyl").state=="asked"); gw2.IsMouseOver=function() return true end
 myAuras[#myAuras+1]=aura(315,"spell1126",1126,"nameplate44"); fire("UNIT_AURA","player"); ns.refreshWindow(); r=lineOf("Mathrengyl")
 assert(r.state=="thank", "hovered: gold on Get buffs"); gw2.IsMouseOver=nil
--- Combat hides Get buffs: his line waits.
-InCombatLockdown=function() return true end; fire("PLAYER_REGEN_DISABLED"); assert(not gw2._shown and ns.askState("Mathrengyl")=="thank", "combat: Get buffs hidden, the line waits")
+-- Combat (#46): Get buffs stays, his line waits.
+InCombatLockdown=function() return true end; fire("PLAYER_REGEN_DISABLED"); assert(gw2._shown and ns.askState("Mathrengyl")=="thank", "combat: Get buffs stays, the line waits")
 InCombatLockdown=function() return false end; fire("PLAYER_REGEN_ENABLED"); gw2:Show(); ns.refreshWindow()
 -- The cross on his gold line, while I asked him for something else since: that request stays open.
 BuffDiggerCharDB.asked.Mathrengyl={at=time(), key="thorns", channel="WHISPER"}; ns.closeAsk("Mathrengyl")
@@ -1004,6 +1004,32 @@ assert(r.state=="thank")
 -- She walks out of sight: her gold line stays on Get buffs (no icons).
 units.nameplate43=nil; fire("NAME_PLATE_UNIT_REMOVED","nameplate43"); ns.refreshWindow(); r=lineOf("Shandris")
 print("gone line:", r and r.text._t); assert(r and r.state=="thank" and #r.entry.buffs==0 and r.text._t:find("^|cff808080Shandris"), "out of sight: still on Get buffs, name grey")
+-- Combat (#46): Get buffs stays, frozen. At PLAYER_REGEN_DISABLED (still allowed) the icons are
+-- disarmed and grey; after it, nothing secure is touched (traps), yet Thank still thanks.
+BuffDiggerDB.targetOnAsk=true; BuffDiggerDB.nearby=true; ns.refreshWindow()
+local icon; for _,row in ipairs(gw2.rows) do if row._shown and row.buffs[1]._shown then icon=row.buffs[1] break end end
+assert(icon and icon:GetAttribute("*type1")=="macro")
+icon.icon.SetDesaturated=function(t,v) rawset(t,"_grey",v) end
+gw2.CloseButton.SetEnabled=function(s,v) rawset(s,"_enabled",v) end; gw2.StopMovingOrSizing=function(s) rawset(s,"stopped",true) end
+InCombatLockdown=function() return true end; fire("PLAYER_REGEN_DISABLED")
+assert(gw2.CloseButton._enabled==false and gw2.stopped, "combat: can't close, a drag begun before stops")
+ns.toggleWindow(); assert(BuffDiggerDB.nearby==true, "combat: the key leaves the setting alone")
+assert(gw2._shown and not _G.BuffDiggerGive._shown, "combat: Get buffs stays, Give buffs hides")
+assert(icon:GetAttribute("*type1")==nil and icon.icon._grey==true, "combat: icons disarmed and grey")
+local SECURE={"SetAttribute","Show","Hide","SetShown","SetPoint","EnableMouse","SetSize","StartMoving"}
+local trapped={gw2}; for _,row in ipairs(gw2.rows) do trapped[#trapped+1]=row; for _,bb in ipairs(row.buffs) do trapped[#trapped+1]=bb end end
+for _,f in ipairs(trapped) do for _,m in ipairs(SECURE) do rawset(f,m,function() error("secure "..m.." in combat") end) end end
+b=#sent; for _,f in ipairs(icon._hooks.PostClick) do f(icon,"LeftButton",false) end
+assert(#sent==b, "combat: an icon asks nothing")
+gw2._OnMouseWheel(gw2,-1); gw2._OnDragStart(gw2); ns.refreshWindow(); ns.applyWindows()
+r=lineOf("Shandris"); r.thankButton._OnClick(r.thankButton,"LeftButton")
+assert(#sent==b+2 and sent[b+2]=="EMOTE THANK Shandris", "combat: Thank thanks")
+assert(r.state==nil and not r.thankButton._shown and not r.band._shown and not r.close._shown, "combat: the line loses its gold")
+for _,f in ipairs(trapped) do for _,m in ipairs(SECURE) do rawset(f,m,nil) end end
+InCombatLockdown=function() return false end; fire("PLAYER_REGEN_ENABLED")
+assert(icon:GetAttribute("*type1")=="macro" and icon.icon._grey==false and gw2.CloseButton._enabled==true, "after combat: icons armed again")
+gw2.StopMovingOrSizing=nil
+icon.icon.SetDesaturated=nil; BuffDiggerDB.targetOnAsk=false; BuffDiggerDB.nearby=false
 ns.dismissThank(); ns.bestBuff=realBest2; BuffDiggerDB.nearbyUseful=false
 print("=== custom phrases (#20)")
 BuffDiggerDB.language="en"

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Get buffs stays up in combat.** It no longer vanishes when the pull starts: it freezes as it was (no new lines, no sorting, no scrolling, no moving or closing it) and catches up as soon as the fight ends. Its buff icons turn grey and do nothing in combat, since the player behind a line may have walked off by then; clicking a name still targets them. A gold line's *Thank* still works mid-fight and the line drops its gold right away. Give buffs and Requests still hide in combat.
 - **Don't miss a request.** When another Buff Digger user asks you for a buff, the chat now says who and for what: "Arthas asks you for [Power Word: Fortitude]. Ctrl + right-click the minimap button or /bd requests." Handy when your minimap button is tucked away, or when the chime sounded like a party invite. One line per request, never twice from the same player within 10 seconds, and none while your Requests window is open. Turn it off in Settings > *Requests & Thanks* > *Chat line when a request arrives*.
 
 ## 1.4.0
