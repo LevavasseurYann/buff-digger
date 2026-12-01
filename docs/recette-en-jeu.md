@@ -294,3 +294,20 @@ Le merci ne part que d'un clic ou d'une touche : buff demandé, ou cadeau d'un j
 | 129 | Clic sur l'icône d'eau | Le **rang 3** est invoqué (bouton par ID de sort, pas un rang plus haut) ; l'icône quitte la ligne ; clic sur le nom = cible, puis échange ouvert à la main |
 | 130 | Le demandeur à jour, mage déjà connu comme Buff Digger, première demande d'eau | MP **et** Requests une fois ; la demande suivante : Requests seule, pas de MP |
 | 131 | Le mage avec une version d'avant #47 | Le demandeur envoie toujours le MP pour l'eau ; une demande de buffs seuls reste silencieuse |
+
+## Get buffs en combat (#46)
+
+Get buffs ouverte, avec au moins une ligne ambrée (demande envoyée) et une ligne dorée (*Thank*) ; un mob à taper.
+
+| # | Test | Ce qu'on doit voir |
+|---|---|---|
+| 140 | Avant tout : `/run local b=CreateFrame("Button",nil,BuffDiggerNearby.rows[1]); b:SetAllPoints(); b:SetScript("OnClick",function() print("clic ok") end)` puis entrer en combat et cliquer sur la première ligne | « clic ok » s'affiche en combat : un bouton non sécurisé enfant d'une ligne sécurisée répond (sinon : noter, le *Thank* en combat ne marche pas, plan B = petite fenêtre Thanks en combat) ; `/reload` ensuite |
+| 141 | Entrer en combat | Get buffs reste à l'écran, telle quelle ; Give buffs et Requests se cachent ; aucune erreur « Interface action failed because of an AddOn » ni ADDON_ACTION_BLOCKED |
+| 142 | En combat : clic gauche, Maj+clic, Ctrl+clic, clic droit sur une icône | Icônes grises ; rien ne part (ni MP ni /s), aucune cible, aucun menu, aucune erreur |
+| 143 | En combat : clic gauche sur un nom (ligne non dorée) | Le joueur est ciblé par son nom (`/target Prénom`) ; s'il est parti, rien ou un homonyme (noter) |
+| 144 | En combat : *Thank* sur la ligne dorée, puis Maj+*Thank* sur une autre | MP (ou /s) + `/merci` partent ; la ligne perd sa bande dorée tout de suite ; aucune erreur |
+| 145 | En combat : la croix d'une ligne ambrée | Rien n'est envoyé, la bande disparaît |
+| 146 | En combat : molette, flèches, [-] du groupe, flèche de tri, poignée de taille, glisser la fenêtre, croix de fermeture de la fenêtre | Rien ne bouge, la fenêtre ne se ferme pas, aucune erreur ; le cadenas marche toujours |
+| 147 | Un joueur entre ou sort de vue en combat ; un buff demandé arrive en combat | La liste ne change pas ; à la sortie du combat : nouvelles lignes, tri, icônes en couleur, la ligne du buff arrivé devient dorée |
+| 148 | Sortir du combat, cliquer une icône | La demande part normalement, au bon joueur |
+| 149 | Style *Minimal* en combat ; touche *Thank the last player who buffed me* en combat | Le fondu marche ; la touche remercie, la ligne dorée reste dorée jusqu'à la fin du combat (seul le bouton l'éteint), aucune erreur |

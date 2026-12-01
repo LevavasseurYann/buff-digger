@@ -963,7 +963,9 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
   if w.SetResizeBounds then w:SetResizeBounds(220, 80, 600, 40 + MAX_ROWS * ROW_HEIGHT) end
   w:EnableMouse(true)
   w:RegisterForDrag("LeftButton")
-  w:SetScript("OnDragStart", function(self) if not BuffDiggerDB.lockWindows then self:StartMoving() end end)
+  w:SetScript("OnDragStart", function(self)
+    if not (InCombatLockdown() or BuffDiggerDB.lockWindows) then self:StartMoving() end -- secure rows: frozen in combat (#46)
+  end)
   w:SetScript("OnDragStop", w.StopMovingOrSizing)
   -- Bottom-right grip, like the chat frame's.
   w.grip = CreateFrame("Button", nil, w)
@@ -1059,6 +1061,13 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
       ns.notice(L["%s is no longer around."]:format(row.entry.who or "?"))
       return true
     end
+    -- In combat (#46) fill() can't run (secure rows): Thank or the cross only drop the band, plain
+    -- textures and buttons; the rest waits for the end of the fight.
+    local function done()
+      if not InCombatLockdown() then w.fill() return end
+      row.state = nil
+      for _, x in ipairs({ row.close, row.band, row.edge, row.status, row.thank, row.thankButton, row.send }) do x:Hide() end
+    end
     ns.secureClicks(row)
     row:HookScript("PostClick", function(self, mouse)
       if cast then return end
@@ -1076,7 +1085,7 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
       row.close:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
       row.close:SetScript("OnClick", function()
         ns.closeAsk(row.entry.who)
-        if not InCombatLockdown() then w.fill() end
+        done()
       end)
       row.close:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -1113,7 +1122,7 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
           return
         end
         ns.thankBuffer(row.entry.who, IsShiftKeyDown() or IsControlKeyDown())
-        if not InCombatLockdown() then w.fill() end
+        done()
       end)
       row.thankButton:SetScript("OnEnter", function(self)
         local t = row.gift
@@ -1186,7 +1195,7 @@ local function makeWindow(globalName, title, setting, cast, point, sortable)
         b.pick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
         b.pick:Hide()
         b:HookScript("PostClick", function(self, mouse)
-          if gone() then return end
+          if InCombatLockdown() or gone() then return end -- disarmed in combat (#46)
           if mouse == "RightButton" then ns.openMenu(self, row.unit)
           elseif mouse ~= "LeftButton" then return
           elseif IsControlKeyDown() then
@@ -1713,10 +1722,15 @@ function ns.toggleRequests()
 end
 
 -- Hide on entering combat (still allowed during PLAYER_REGEN_DISABLED), back on leaving it.
+-- Get buffs stays, frozen (#46): its icons are disarmed now (their nameplate token may go to someone
+-- else), the name still targets by name, Thank still thanks; the window can't close in combat.
 function ns.onCombat(inCombat)
   if not nearby then return end
+  nearby.CloseButton:SetEnabled(not inCombat)
   if inCombat then
-    nearby:Hide()
+    for _, row in ipairs(nearby.rows) do
+      for _, b in ipairs(row.buffs) do ns.aimTarget(b, nil); b.icon:SetDesaturated(true) end
+    end
     give:Hide()
     requests:Hide()
     -- Still allowed during PLAYER_REGEN_DISABLED: in combat the key can't be re-aimed (nameplate

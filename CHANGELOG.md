@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Get buffs stays up in combat.** It no longer vanishes when the pull starts: it freezes as it was (no new lines, no sorting, no scrolling, no moving or closing it) and catches up as soon as the fight ends. Its buff icons turn grey and do nothing in combat, since the player behind a line may have walked off by then; clicking a name still targets them. A gold line's *Thank* still works mid-fight and the line drops its gold right away. Give buffs and Requests still hide in combat.
+
 ## 1.4.0
 
 - **Fix:** no more buff icons on enemy players' nameplates. A player you can attack (red nameplate) is never offered, whatever their faction, and loses the icons as soon as they turn hostile; a nameplate the game hands to someone else drops our icons at once.
